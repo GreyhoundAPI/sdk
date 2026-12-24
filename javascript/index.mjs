@@ -1,22 +1,22 @@
 /**
- * @greyhoundapi/sdk — official JavaScript / TypeScript client for the
- * GreyhoundAPI: greyhound racing data for Great Britain and Australia.
+ * @greyhoundapi/sdk: official JavaScript and TypeScript client for the GreyhoundAPI,
+ * greyhound racing data for Great Britain, Australia and Ireland.
  *
- * Works in Node 18+ and modern browsers (uses the global `fetch`). Zero deps.
+ * Works in Node 18+ and modern browsers. No dependencies.
  *
  *   import { GreyhoundAPI } from "@greyhoundapi/sdk";
  *
  *   const gapi = new GreyhoundAPI({ apiKey: process.env.GREYHOUNDAPI_KEY });
- *   const card = await gapi.racecards.today({ region: "GB" });
- *   const race = await gapi.races.get(1229082);
- *   console.log(race.data.runners[0].dog_name);
+ *   const { data } = await gapi.results.yesterday({ region: "GB" });
+ *   console.log(data[0].track.name, data[0].result.positions[0].dog_name);
  *
- * Docs: https://greyhoundapi.com/documentation
+ * Documentation: https://greyhoundapi.com/documentation
  */
 
+const VERSION = "2.0.0";
 const DEFAULT_BASE_URL = "https://api.greyhoundapi.com/v1";
 
-/** Error thrown for any non-2xx response (or a transport failure). */
+/** Thrown for any answer that is not a success, or when nothing answered. */
 export class GreyhoundAPIError extends Error {
   constructor(message, { status, code, requestId, details } = {}) {
     super(message);
@@ -30,145 +30,214 @@ export class GreyhoundAPIError extends Error {
 
 export class GreyhoundAPI {
   /**
-   * @param {object}        opts
-   * @param {string}        opts.apiKey          Your API key (live or sandbox).
-   * @param {string}        [opts.baseUrl]       Override the API base URL.
-   * @param {typeof fetch}  [opts.fetch]         Custom fetch (for Node < 18 or testing).
-   * @param {number}        [opts.timeout=30000] Per-request timeout, ms.
+   * @param {object}       opts
+   * @param {string}       opts.apiKey             Your API key.
+   * @param {string}       [opts.baseUrl]          Override the API's address.
+   * @param {typeof fetch} [opts.fetch]            Your own fetch, for testing.
+   * @param {number}       [opts.timeout=30000]    Milliseconds to wait for an answer.
+   * @param {number}       [opts.maxRetries=2]     Tries again after a dropped connection, a 5xx answer or the per-minute limit.
+   * @param {number}       [opts.maxWait=60000]    The longest pause before one retry, in milliseconds.
    */
-  constructor({ apiKey, baseUrl = DEFAULT_BASE_URL, fetch: fetchImpl, timeout = 30000 } = {}) {
+  constructor({ apiKey, baseUrl = DEFAULT_BASE_URL, fetch: fetchImpl, timeout = 30000, maxRetries = 2, maxWait = 60000 } = {}) {
     if (!apiKey) throw new Error("GreyhoundAPI: `apiKey` is required.");
     this.apiKey = apiKey;
     this.baseUrl = String(baseUrl).replace(/\/+$/, "");
-    this._fetch = fetchImpl || globalThis.fetch;
-    if (!this._fetch) throw new Error("GreyhoundAPI: no global fetch — pass `fetch` (Node < 18).");
+    this._fetch = fetchImpl || (globalThis.fetch && globalThis.fetch.bind(globalThis));
+    if (!this._fetch) throw new Error("GreyhoundAPI: no global fetch, pass `fetch` (Node before 18).");
     this.timeout = timeout;
+    this.maxRetries = maxRetries;
+    this.maxWait = maxWait;
+    /** The per-minute allowance, as the last answer gave it. */
+    this.rateLimit = { limit: null, remaining: null, reset: null };
 
-    // ---- resource namespaces (mirror the documentation sections) ----
     this.racecards = {
-      today:    (params) => this.request("GET", "/racecards/today", { params }),
+      today: (params) => this.request("GET", "/racecards/today", { params }),
       upcoming: (params) => this.request("GET", "/racecards/upcoming", { params }),
     };
     this.races = {
-      list:    (params)     => this.request("GET", "/races", { params }),
-      get:     (raceId)     => this.request("GET", `/races/${enc(raceId)}`),
-      runners: (raceId, p)  => this.request("GET", `/races/${enc(raceId)}/runners`, { params: p }),
-      result:  (raceId)     => this.request("GET", `/races/${enc(raceId)}/result`),
-      status:  (raceId)     => this.request("GET", `/races/${enc(raceId)}/status`),
-      market:  (raceId)     => this.request("GET", `/races/${enc(raceId)}/market`),
+      list: (params) => this.request("GET", "/races", { params }),
+      get: (raceId) => this.request("GET", `/races/${enc(raceId)}`),
+      runners: (raceId) => this.request("GET", `/races/${enc(raceId)}/runners`),
+      weather: (raceId) => this.request("GET", `/races/${enc(raceId)}/weather`),
+      comments: (raceId) => this.request("GET", `/races/${enc(raceId)}/comments`),
+      writeup: (raceId) => this.request("GET", `/races/${enc(raceId)}/writeup`),
+      result: (raceId) => this.request("GET", `/races/${enc(raceId)}/result`),
+      status: (raceId) => this.request("GET", `/races/${enc(raceId)}/status`),
+      precedents: (raceId, params) => this.request("GET", `/races/${enc(raceId)}/precedents`, { params }),
+      field: (raceId) => this.request("GET", `/races/${enc(raceId)}/field`),
+      analysis: (raceId) => this.request("GET", `/races/${enc(raceId)}/analysis`),
+      pace: (raceId) => this.request("GET", `/races/${enc(raceId)}/pace`),
+      conditions: (raceId) => this.request("GET", `/races/${enc(raceId)}/conditions`),
+      form: (raceId, params) => this.request("GET", `/races/${enc(raceId)}/form`, { params }),
+      market: (raceId) => this.request("GET", `/races/${enc(raceId)}/market`),
+    };
+    this.writeups = {
+      upcoming: (params) => this.request("GET", "/writeups/upcoming", { params }),
+      results: (params) => this.request("GET", "/writeups/results", { params }),
+    };
+    this.comments = {
+      vocabulary: () => this.request("GET", "/comments/vocabulary"),
+    };
+    this.dogs = {
+      layoff: (dogId) => this.request("GET", `/dogs/${enc(dogId)}/layoff`),
+      trend: (dogId, params) => this.request("GET", `/dogs/${enc(dogId)}/trend`, { params }),
+      search: (params) => this.request("GET", "/dogs/search", { params }),
+      get: (dogId) => this.request("GET", `/dogs/${enc(dogId)}`),
+      form: (dogId, params) => this.request("GET", `/dogs/${enc(dogId)}/form`, { params }),
+      trials: (dogId, params) => this.request("GET", `/dogs/${enc(dogId)}/trials`, { params }),
+      entries: (dogId) => this.request("GET", `/dogs/${enc(dogId)}/entries`),
+      prices: (dogId, params) => this.request("GET", `/dogs/${enc(dogId)}/prices`, { params }),
+      headToHead: (dogId, rivalId) => this.request("GET", `/dogs/${enc(dogId)}/head-to-head/${enc(rivalId)}`),
+      pace: (dogId) => this.request("GET", `/dogs/${enc(dogId)}/pace`),
+      stats: (dogId, params) => this.request("GET", `/dogs/${enc(dogId)}/stats`, { params }),
     };
     this.results = {
-      today:  (params) => this.request("GET", "/results/today", { params }),
+      today: (params) => this.request("GET", "/results/today", { params }),
+      yesterday: (params) => this.request("GET", "/results/yesterday", { params }),
       search: (params) => this.request("GET", "/results", { params }),
+      breakdown: (params) => this.request("GET", "/results/breakdown", { params }),
       latest: (params) => this.request("GET", "/results/latest", { params }),
     };
     this.meetings = {
-      list:  (params)      => this.request("GET", "/meetings", { params }),
-      today: (params)      => this.request("GET", "/meetings/today", { params }),
-      get:   (meetingId)   => this.request("GET", `/meetings/${enc(meetingId)}`),
-    };
-    this.dogs = {
-      search:     (params)          => this.request("GET", "/dogs/search", { params }),
-      get:        (dogId)           => this.request("GET", `/dogs/${enc(dogId)}`),
-      form:       (dogId, p)        => this.request("GET", `/dogs/${enc(dogId)}/form`, { params: p }),
-      entries:    (dogId)           => this.request("GET", `/dogs/${enc(dogId)}/entries`),
-      prices:     (dogId)           => this.request("GET", `/dogs/${enc(dogId)}/prices`),
-      headToHead: (dogId, rivalId)  => this.request("GET", `/dogs/${enc(dogId)}/head-to-head/${enc(rivalId)}`),
+      list: (params) => this.request("GET", "/meetings", { params }),
+      today: (params) => this.request("GET", "/meetings/today", { params }),
+      calendar: (params) => this.request("GET", "/meetings/calendar", { params }),
+      analysis: (meetingId) => this.request("GET", `/meetings/${enc(meetingId)}/analysis`),
+      get: (meetingId) => this.request("GET", `/meetings/${enc(meetingId)}`),
     };
     this.trainers = {
-      search:  (params)        => this.request("GET", "/trainers/search", { params }),
-      get:     (trainerId)     => this.request("GET", `/trainers/${enc(trainerId)}`),
-      runners: (trainerId)     => this.request("GET", `/trainers/${enc(trainerId)}/runners`),
-      results: (trainerId, p)  => this.request("GET", `/trainers/${enc(trainerId)}/results`, { params: p }),
+      search: (params) => this.request("GET", "/trainers/search", { params }),
+      get: (trainerId) => this.request("GET", `/trainers/${enc(trainerId)}`),
+      runners: (trainerId, params) => this.request("GET", `/trainers/${enc(trainerId)}/runners`, { params }),
+      results: (trainerId, params) => this.request("GET", `/trainers/${enc(trainerId)}/results`, { params }),
+      stats: (trainerId, params) => this.request("GET", `/trainers/${enc(trainerId)}/stats`, { params }),
     };
     this.owners = {
-      search: (params)   => this.request("GET", "/owners/search", { params }),
-      get:    (ownerId)  => this.request("GET", `/owners/${enc(ownerId)}`),
+      search: (params) => this.request("GET", "/owners/search", { params }),
+      get: (ownerId) => this.request("GET", `/owners/${enc(ownerId)}`),
+      stats: (ownerId, params) => this.request("GET", `/owners/${enc(ownerId)}/stats`, { params }),
     };
     this.tracks = {
-      list:  (params)       => this.request("GET", "/tracks", { params }),
-      get:   (trackId)      => this.request("GET", `/tracks/${enc(trackId)}`),
-      races: (trackId, p)   => this.request("GET", `/tracks/${enc(trackId)}/races`, { params: p }),
-      stats: (trackId)      => this.request("GET", `/tracks/${enc(trackId)}/stats`),
+      list: (params) => this.request("GET", "/tracks", { params }),
+      get: (trackId) => this.request("GET", `/tracks/${enc(trackId)}`),
+      races: (trackId, params) => this.request("GET", `/tracks/${enc(trackId)}/races`, { params }),
+      stats: (trackId) => this.request("GET", `/tracks/${enc(trackId)}/stats`),
     };
-    this.sires = { progeny: (name, p) => this.request("GET", `/sires/${enc(name)}/progeny`, { params: p }) };
-    this.dams  = { progeny: (name, p) => this.request("GET", `/dams/${enc(name)}/progeny`, { params: p }) };
+    this.sires = {
+      list: (params) => this.request("GET", "/sires", { params }),
+      stats: (sireId) => this.request("GET", `/sires/${enc(sireId)}/stats`),
+      progeny: (sireId, params) => this.request("GET", `/sires/${enc(sireId)}/progeny`, { params }),
+    };
+    this.dams = {
+      list: (params) => this.request("GET", "/dams", { params }),
+      stats: (damId) => this.request("GET", `/dams/${enc(damId)}/stats`),
+      progeny: (damId, params) => this.request("GET", `/dams/${enc(damId)}/progeny`, { params }),
+    };
   }
 
-  // ---- platform & reference (top-level) ----
-  status()          { return this.request("GET", "/status"); }
-  usage()           { return this.request("GET", "/usage"); }
-  reference(params) { return this.request("GET", "/reference", { params }); }
+  status() { return this.request("GET", "/status"); }
+  coverage(params) { return this.request("GET", "/coverage", { params }); }
+  usage() { return this.request("GET", "/usage"); }
+  archive(params) { return this.request("GET", "/archive", { params }); }
+  reference() { return this.request("GET", "/reference"); }
 
   /**
-   * Low-level request. Returns the parsed JSON envelope `{ meta, data }`.
-   * Throws {@link GreyhoundAPIError} on a non-2xx response.
+   * Call any path. Resolves to the whole answer, `{ meta, data }`.
    * @param {string} method
-   * @param {string} path   Path relative to the base URL, e.g. "/races".
+   * @param {string} path   Such as "/races".
    * @param {{ params?: Record<string, any> }} [opts]
    */
   async request(method, path, { params } = {}) {
     const url = new URL(this.baseUrl + path);
-    if (params) {
-      for (const [k, v] of Object.entries(params)) {
-        if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
+    for (const [name, value] of Object.entries(params || {})) {
+      if (value === undefined || value === null || value === "") continue;
+      url.searchParams.set(name, Array.isArray(value) ? value.join("-") : value instanceof Date ? value.toISOString().slice(0, 19) + "Z" : String(value));
+    }
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this._once(method, url);
+      } catch (err) {
+        const pause = this._pause(err, attempt);
+        if (pause === null) throw err;
+        await new Promise((done) => setTimeout(done, pause));
       }
     }
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), this.timeout);
-    let res;
+  }
+
+  _pause(err, attempt) {
+    if (!(err instanceof GreyhoundAPIError) || attempt >= this.maxRetries) return null;
+    let pause;
+    if (err.status === 429) {
+      if (err.code === "quota_exceeded") return null;
+      const asked = err.details && err.details.retry_after;
+      pause = typeof asked === "number" ? asked * 1000 : 60500 - (Date.now() % 60000);
+    } else if (err.code === "network_error" || err.status >= 500) {
+      pause = 500 * 2 ** attempt;
+    } else {
+      return null;
+    }
+    return pause <= this.maxWait ? pause : null;
+  }
+
+  async _once(method, url) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), this.timeout);
+    let res, text;
     try {
       const headers = { "X-API-Key": this.apiKey, Accept: "application/json" };
-      // Browsers forbid setting User-Agent (and send their own); only set it on Node.
-      if (typeof process !== "undefined" && process.versions && process.versions.node) {
-        headers["User-Agent"] = "greyhoundapi-js/1.0.0";
-      }
-      res = await this._fetch(url, { method, headers, signal: ctrl.signal });
+      // A browser sends its own User-Agent and does not let a page set one.
+      if (typeof process !== "undefined" && process.versions && process.versions.node) headers["User-Agent"] = `greyhoundapi-js/${VERSION}`;
+      res = await this._fetch(url, { method, headers, signal: stop.signal });
+      text = await res.text();
     } catch (e) {
+      throw new GreyhoundAPIError(e && e.name === "AbortError" ? `Request timed out after ${this.timeout}ms` : `Request failed: ${e && e.message}`, { code: "network_error" });
+    } finally {
       clearTimeout(timer);
-      const msg = e && e.name === "AbortError" ? `Request timed out after ${this.timeout}ms` : `Request failed: ${e && e.message}`;
-      throw new GreyhoundAPIError(msg, { code: "network_error" });
     }
-    clearTimeout(timer);
-
+    const head = (name) => (res.headers && res.headers.get ? res.headers.get(name) : null);
+    if (head("X-RateLimit-Limit") !== null) {
+      this.rateLimit = { limit: Number(head("X-RateLimit-Limit")), remaining: Number(head("X-RateLimit-Remaining")), reset: head("X-RateLimit-Reset") };
+    }
     let body = null;
-    const text = await res.text();
-    if (text) { try { body = JSON.parse(text); } catch { /* leave body null on non-JSON */ } }
-
+    try { body = JSON.parse(text); } catch { /* not JSON: dealt with below */ }
     if (!res.ok) {
-      const err = (body && body.error) || {};
-      throw new GreyhoundAPIError(err.message || `HTTP ${res.status}`, {
+      const details = { ...((body && body.error) || {}) };
+      const after = head("Retry-After");
+      if (after !== null && after !== "" && Number.isFinite(Number(after))) details.retry_after = Number(after);
+      throw new GreyhoundAPIError(details.message || `HTTP ${res.status}`, {
         status: res.status,
-        code: err.code,
-        requestId: body && body.meta ? body.meta.request_id : undefined,
-        details: err,
+        code: details.code,
+        requestId: (body && body.meta && body.meta.request_id) || head("X-Request-Id") || undefined,
+        details,
       });
     }
+    if (body === null || typeof body !== "object") throw new GreyhoundAPIError("The answer was not JSON.", { status: res.status, code: "bad_response" });
     return body;
   }
 
   /**
-   * Follow `meta.next_cursor` across every page of a list endpoint, yielding
-   * each item.
+   * Every item of a list, fetching the next page only when it is needed.
    *
-   *   for await (const race of gapi.paginate("/races", { region: "GB" })) { ... }
+   *   for await (const race of gapi.paginate(gapi.races.list, { region: "GB" })) { ... }
+   *   for await (const run of gapi.paginate((p) => gapi.dogs.form(dogId, p))) { ... }
    *
-   * @param {string} path
+   * @param {string | ((params: object) => Promise<object>)} method  A list method, or a path such as "/races".
    * @param {Record<string, any>} [params]
    */
-  async *paginate(path, params = {}) {
+  async *paginate(method, params = {}) {
     let cursor = params.cursor;
     for (;;) {
-      const page = await this.request("GET", path, { params: { ...params, cursor } });
-      const data = page && page.data;
-      const items = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
-      for (const item of items) yield item;
-      cursor = page && page.meta ? page.meta.next_cursor : null;
-      if (!cursor) break;
+      const ask = cursor ? { ...params, cursor } : { ...params };
+      const page = typeof method === "function" ? await method(ask) : await this.request("GET", method, { params: ask });
+      if (!Array.isArray(page.data)) throw new TypeError("paginate needs a list endpoint");
+      yield* page.data;
+      const next = page.meta && page.meta.next_cursor;
+      if (!next || next === cursor) return;
+      cursor = next;
     }
   }
 }
 
-function enc(v) { return encodeURIComponent(String(v)); }
+function enc(value) { return encodeURIComponent(String(value)); }
 
 export default GreyhoundAPI;

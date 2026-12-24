@@ -1,10 +1,18 @@
 {
     "name": "greyhoundapi/sdk",
-    "description": "Official PHP client for the GreyhoundAPI — greyhound racing data for Great Britain and Australia.",
+    "description": "Official PHP client for the GreyhoundAPI: greyhound racing data for Great Britain, Australia and Ireland.",
     "type": "library",
     "license": "MIT",
     "homepage": "https://greyhoundapi.com",
-    "keywords": ["greyhound", "greyhound-racing", "racing", "api", "sdk", "client", "betfair", "sports-data", "odds"],
+    "keywords": [
+        "greyhound",
+        "greyhound-racing",
+        "racing",
+        "api",
+        "sdk",
+        "client",
+        "sports-data"
+    ],
     "require": {
         "php": ">=7.4",
         "ext-curl": "*",
@@ -16,7 +24,11 @@
         }
     },
     "support": {
-        "issues": "https://github.com/greyhoundapi/greyhoundapi-php/issues",
-        "source": "https://github.com/greyhoundapi/greyhoundapi-php"
+        "docs": "https://greyhoundapi.com/documentation",
+        "issues": "https://github.com/GreyhoundAPI/sdk/issues",
+        "source": "https://github.com/GreyhoundAPI/sdk"
+    },
+    "scripts": {
+        "test": "php tests/run.php"
     }
 }

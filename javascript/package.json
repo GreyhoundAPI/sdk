@@ -1,7 +1,7 @@
 {
   "name": "@greyhoundapi/sdk",
-  "version": "1.0.0",
-  "description": "Official JavaScript / TypeScript client for the GreyhoundAPI — greyhound racing data for Great Britain and Australia.",
+  "version": "2.0.0",
+  "description": "Official JavaScript and TypeScript client for the GreyhoundAPI: greyhound racing data for Great Britain, Australia and Ireland.",
   "type": "module",
   "main": "index.mjs",
   "module": "index.mjs",
@@ -29,20 +29,21 @@
     "api",
     "sdk",
     "client",
-    "betfair",
-    "sports-data",
-    "odds",
-    "gb",
-    "au"
+    "typescript",
+    "sports-data"
   ],
   "homepage": "https://greyhoundapi.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/greyhoundapi/greyhoundapi-js.git"
+    "url": "git+https://github.com/GreyhoundAPI/sdk.git",
+    "directory": "javascript"
   },
   "bugs": {
-    "url": "https://github.com/greyhoundapi/greyhoundapi-js/issues"
+    "url": "https://github.com/GreyhoundAPI/sdk/issues"
   },
   "author": "GreyhoundAPI",
-  "license": "MIT"
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
 }

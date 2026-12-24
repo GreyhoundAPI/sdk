@@ -13,9 +13,10 @@ class ApiException extends \Exception
     public $code;
     /** @var string|null The request id, for support. */
     public $requestId;
-    /** @var array The full error object from the API response. */
+    /** @var array<string, mixed> The whole error, with retry_after when the API gave one. */
     public $details;
 
+    /** @param array<string, mixed> $details */
     public function __construct(string $message, ?int $status = null, ?string $code = null, ?string $requestId = null, array $details = [])
     {
         parent::__construct($message, (int) ($status ?? 0));
