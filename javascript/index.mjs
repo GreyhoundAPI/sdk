@@ -13,7 +13,7 @@
  * Documentation: https://greyhoundapi.com/documentation
  */
 
-const VERSION = "2.0.0";
+const VERSION = "2.0.1";
 const DEFAULT_BASE_URL = "https://api.greyhoundapi.com/v1";
 
 /** Thrown for any answer that is not a success, or when nothing answered. */

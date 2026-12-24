@@ -1,6 +1,6 @@
 {
   "name": "@greyhoundapi/sdk",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Official JavaScript and TypeScript client for the GreyhoundAPI: greyhound racing data for Great Britain, Australia and Ireland.",
   "type": "module",
   "main": "javascript/index.mjs",
@@ -42,7 +42,7 @@
   "author": "GreyhoundAPI",
   "license": "MIT",
   "scripts": {
-    "test": "node --test javascript/test/"
+    "test": "node --test javascript/test/client.test.mjs"
   },
   "private": true
 }

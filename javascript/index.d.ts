@@ -1,4 +1,4 @@
-// Type definitions for @greyhoundapi/sdk 2.0.0
+// Type definitions for @greyhoundapi/sdk 2.0.1
 // Generated from the same endpoint list as the documentation.
 
 export interface GreyhoundAPIOptions {
@@ -1863,7 +1863,7 @@ export interface ResultsSearchParams {
   winner_sp_min?: number | null;
   /** Only races whose winner started at this decimal price or shorter, e.g. 2 for evens or odds-on. */
   winner_sp_max?: number | null;
-  /** The going, by band: fast (allowance of -20 or quicker), slightly_fast, standard (no allowance), slightly_slow or slow (+20 or slower). Great Britain and Ireland only: Australian tracks publish no going, so this filter finds no Australian races. */
+  /** The going, by band: fast (a going figure of +20 or higher), slightly_fast, standard (no allowance), slightly_slow or slow (-20 or lower). Great Britain only: no going is published for Australian or Irish races, so this filter finds none of them. */
   going?: "fast" | "slightly_fast" | "standard" | "slightly_slow" | "slow" | null;
   /** Live Plus. Only races whose winner's comment carries this event, a name from the comment vocabulary: an in-running event for Great Britain and Ireland (e.g. slow_start, crowded, led_throughout), or a pre-race verdict or trait for Australia (e.g. strong_chance, early_speed). One call reads up to 4,000 races, so a page can hold fewer than limit while older races remain: follow meta.next_cursor until it is null. meta.comment_scan says how far each call read. */
   winner_comment?: string | null;

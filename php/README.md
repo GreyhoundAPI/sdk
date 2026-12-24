@@ -12,8 +12,7 @@ The official PHP client for the **[GreyhoundAPI](https://greyhoundapi.com)**: gr
 With Composer:
 
 ```sh
-composer config repositories.greyhoundapi vcs https://github.com/GreyhoundAPI/sdk
-composer require greyhoundapi/sdk:dev-main
+composer require greyhoundapi/sdk
 ```
 
 Without it, copy the `src` folder into your project and load both files:

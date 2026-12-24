@@ -63,7 +63,7 @@ Not every figure is recorded everywhere: older years hold fewer than recent ones
 
 ## Install
 
-Each one installs straight from this repository.
+PHP installs by name. The others install straight from this repository.
 
 **Python**
 
@@ -80,8 +80,7 @@ npm install https://github.com/GreyhoundAPI/sdk/archive/refs/heads/main.tar.gz
 **PHP**
 
 ```sh
-composer config repositories.greyhoundapi vcs https://github.com/GreyhoundAPI/sdk
-composer require greyhoundapi/sdk:dev-main
+composer require greyhoundapi/sdk
 ```
 
 **Go**
