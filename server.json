@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.GreyhoundAPI/greyhound-racing",
+  "title": "GreyhoundAPI",
+  "description": "Greyhound racecards, results, sectional times and statistics: Great Britain, Ireland, Australia",
+  "version": "1.0.0",
+  "websiteUrl": "https://greyhoundapi.com/mcp",
+  "repository": {
+    "url": "https://github.com/GreyhoundAPI/sdk",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://greyhoundapi.com/mcp",
+      "headers": [
+        {
+          "name": "x-api-key",
+          "description": "A GreyhoundAPI key. A free one takes a minute at https://greyhoundapi.com",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
