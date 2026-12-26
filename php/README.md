@@ -2,7 +2,7 @@
 
 The official PHP client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyhound racing data for Great Britain, Ireland and Australia.
 
-- **All 64 endpoints**, one method each, with every filter explained in the method's own comment
+- **All 69 endpoints**, one method each, with every filter explained in the method's own comment
 - **No dependencies**: PHP 7.4 or newer with curl and json, which almost every server has
 - **Works with or without Composer**: it is two files
 - **Looks after itself**: walks through pages, waits out the per-minute limit, and retries a dropped connection
@@ -177,6 +177,8 @@ $gapi = new \GreyhoundApi\Client(getenv('GREYHOUNDAPI_KEY'), ['timeout' => 10, '
 | `raceRunners($raceId)` | The runners of one race |  |
 | `raceResult($raceId)` | Finishing order, times, sectionals and dividends |  |
 | `raceStatus($raceId)` | Scheduled, off, complete, void or abandoned |  |
+| `raceChanges($raceId, $params)` | Every change to the card and the result |  |
+| `raceNextRuns($raceId, $params)` | How its dogs have run since |  |
 | `racePrecedents($raceId, $params = [])` | Earlier races most like this one | Live Plus |
 | `raceField($raceId)` | The field side by side | Live Plus |
 | `raceAnalysis($raceId)` | The figures behind the field, in one answer | Live Plus |
@@ -184,6 +186,8 @@ $gapi = new \GreyhoundApi\Client(getenv('GREYHOUNDAPI_KEY'), ['timeout' => 10, '
 | `raceConditions($raceId)` | How runners have done in these conditions | Live Plus |
 | `raceForm($raceId, $params = [])` | Recent runs of every runner, in one answer | Live Plus |
 | `raceMarket($raceId)` | Starting and exchange prices |  |
+| `raceMarketHistory($raceId, $params)` | Prices through the last three minutes |  |
+| `markets($params)` | Current prices for the races about to start |  |
 
 ### Weather
 
@@ -243,6 +247,7 @@ $gapi = new \GreyhoundApi\Client(getenv('GREYHOUNDAPI_KEY'), ['timeout' => 10, '
 | `track($trackId)` | One track: distances, location and timezone |  |
 | `trackRaces($trackId, $params = [])` | Races at a track |  |
 | `trackStats($trackId)` | Win rate of each trap, and track records |  |
+| `trackTrapHistory($trackId, $params)` | Whether a trap wins more or less than it did |  |
 
 ### Breeding
 

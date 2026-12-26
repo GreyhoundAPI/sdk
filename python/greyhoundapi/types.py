@@ -1671,6 +1671,180 @@ Meta = TypedDict("Meta", {
 }, total=False)
 
 
+class DogName(TypedDict, total=False):
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+
+
+class ChangedPosition(TypedDict, total=False):
+    position: Optional[int]
+    trap: Optional[int]
+    dog_id: Optional[int]
+    run_time_s: Optional[float]
+    sectional_s: Optional[float]
+
+
+class RaceChange(TypedDict, total=False):
+    at: Optional[str]
+    type: Optional[str]
+    trap: Optional[int]
+    previous_trap: Optional[int]
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+    replaced_by: Optional[DogName]
+    replaces: Optional[DogName]
+    result_status: Optional[str]
+    previous_result_status: Optional[str]
+    changed_fields: Optional[List[str]]
+    positions: Optional[List[ChangedPosition]]
+
+
+class NextTimeOut(TypedDict, total=False):
+    finished: Optional[int]
+    run_again: Optional[int]
+    not_yet_run: Optional[int]
+    won: Optional[int]
+    win_pct: Optional[float]
+    usual_won: Optional[float]
+    usual_win_pct: Optional[float]
+
+
+class NextRunsComparedWith(TypedDict, total=False):
+    region: Optional[str]
+    grade: Optional[str]
+    distance_from_m: Optional[int]
+    distance_to_m: Optional[int]
+    from_month: Optional[str]
+    to_month: Optional[str]
+    next_runs: Optional[int]
+    widened: Optional[Any]
+
+
+class NextRun(TypedDict, total=False):
+    race_id: Optional[int]
+    date_local: Optional[str]
+    region: Optional[str]
+    track: Optional[Any]
+    grade: Optional[str]
+    distance_m: Optional[int]
+    runners: Optional[int]
+    position: Optional[int]
+    runner_status: Optional[str]
+
+
+class NextRunsRunner(TypedDict, total=False):
+    position: Optional[int]
+    trap: Optional[int]
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+    run_again: Optional[int]
+    next_runs: Optional[List[NextRun]]
+
+
+class RaceNextRuns(TypedDict, total=False):
+    race_id: Optional[int]
+    region: Optional[str]
+    track: Optional[TrackRef]
+    date_local: Optional[str]
+    grade: Optional[str]
+    distance_m: Optional[int]
+    so_far: Optional[Any]
+    verdict: Optional[str]
+    next_time_out: Optional[NextTimeOut]
+    compared_with: Optional[NextRunsComparedWith]
+    runners: Optional[List[NextRunsRunner]]
+
+
+class PriceReading(TypedDict, total=False):
+    read_at: Optional[str]
+    seconds_before_off: Optional[float]
+    back_price: Optional[float]
+    lay_price: Optional[float]
+
+
+class MarketHistoryRunner(TypedDict, total=False):
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+    trap: Optional[int]
+    prices: Optional[List[PriceReading]]
+
+
+class RaceMarketHistory(TypedDict, total=False):
+    race_id: Optional[int]
+    scheduled_start: Optional[LocalTime]
+    off: Optional[Off]
+    runners: Optional[List[MarketHistoryRunner]]
+
+
+class CurrentMarketRunner(TypedDict, total=False):
+    trap: Optional[int]
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+    back_price: Optional[float]
+    lay_price: Optional[float]
+    last_update: Optional[str]
+
+
+class CurrentMarket(TypedDict, total=False):
+    race_id: Optional[int]
+    track: Optional[TrackRef]
+    race_number: Optional[int]
+    scheduled_start: Optional[LocalTime]
+    status: Optional[str]
+    runners: Optional[List[CurrentMarketRunner]]
+
+
+TrapHistoryPeriod = TypedDict(
+    "TrapHistoryPeriod",
+    {"from": Optional[str], "to": Optional[str], "races": Optional[int]},
+    total=False,
+)
+
+
+class TrapHistoryFigures(TypedDict, total=False):
+    ran: Optional[int]
+    won: Optional[int]
+    expected: Optional[float]
+    won_when_ran_pct: Optional[float]
+    even_when_ran_pct: Optional[float]
+
+
+class TrapHistoryTrap(TypedDict, total=False):
+    trap: Optional[int]
+    verdict: Optional[str]
+    direction: Optional[str]
+    chance_pct: Optional[float]
+    recent: Optional[TrapHistoryFigures]
+    before: Optional[TrapHistoryFigures]
+
+
+class TrapHistoryMonthTrap(TypedDict, total=False):
+    trap: Optional[int]
+    ran: Optional[int]
+    won: Optional[int]
+    expected: Optional[float]
+
+
+class TrapHistoryMonth(TypedDict, total=False):
+    month: Optional[str]
+    races: Optional[int]
+    traps: Optional[List[TrapHistoryMonthTrap]]
+
+
+class TrapHistory(TypedDict, total=False):
+    track_id: Optional[int]
+    name: Optional[str]
+    region: Optional[str]
+    distance_m: Optional[int]
+    verdict: Optional[str]
+    answer: Optional[str]
+    note: Optional[str]
+    recent: Optional[TrapHistoryPeriod]
+    before: Optional[TrapHistoryPeriod]
+    traps: Optional[List[TrapHistoryTrap]]
+    months: Optional[List[TrapHistoryMonth]]
+
+
 class RaceListResponse(TypedDict):
     meta: Meta
     data: List[Race]
@@ -1759,6 +1933,31 @@ class RaceFormResponse(TypedDict):
 class RaceMarketResponse(TypedDict):
     meta: Meta
     data: RaceMarket
+
+
+class RaceChangeListResponse(TypedDict):
+    meta: Meta
+    data: List[RaceChange]
+
+
+class RaceNextRunsResponse(TypedDict):
+    meta: Meta
+    data: RaceNextRuns
+
+
+class RaceMarketHistoryResponse(TypedDict):
+    meta: Meta
+    data: RaceMarketHistory
+
+
+class CurrentMarketListResponse(TypedDict):
+    meta: Meta
+    data: List[CurrentMarket]
+
+
+class TrapHistoryResponse(TypedDict):
+    meta: Meta
+    data: TrapHistory
 
 
 class BreakdownRowListResponse(TypedDict):
@@ -2098,6 +2297,25 @@ __all__ = [
     "Archive",
     "ReferenceRegion",
     "Reference",
+    "DogName",
+    "ChangedPosition",
+    "RaceChange",
+    "NextTimeOut",
+    "NextRunsComparedWith",
+    "NextRun",
+    "NextRunsRunner",
+    "RaceNextRuns",
+    "PriceReading",
+    "MarketHistoryRunner",
+    "RaceMarketHistory",
+    "CurrentMarketRunner",
+    "CurrentMarket",
+    "TrapHistoryPeriod",
+    "TrapHistoryFigures",
+    "TrapHistoryTrap",
+    "TrapHistoryMonthTrap",
+    "TrapHistoryMonth",
+    "TrapHistory",
     "RaceListResponse",
     "RaceResponse",
     "RunnerListResponse",
@@ -2116,6 +2334,11 @@ __all__ = [
     "RaceConditionsResponse",
     "RaceFormResponse",
     "RaceMarketResponse",
+    "RaceChangeListResponse",
+    "RaceNextRunsResponse",
+    "RaceMarketHistoryResponse",
+    "CurrentMarketListResponse",
+    "TrapHistoryResponse",
     "BreakdownRowListResponse",
     "MeetingListResponse",
     "CalendarDayListResponse",

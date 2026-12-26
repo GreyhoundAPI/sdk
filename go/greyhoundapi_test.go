@@ -60,8 +60,8 @@ func TestEveryMethodReachesItsOwnPath(t *testing.T) {
 		}
 		paths[(*seen)[len(*seen)-1].URL.Path] = true
 	}
-	if len(*seen) != 64 || len(paths) != 64 {
-		t.Fatalf("%d calls, %d paths, wanted 64 of each", len(*seen), len(paths))
+	if len(*seen) != 69 || len(paths) != 69 {
+		t.Fatalf("%d calls, %d paths, wanted 69 of each", len(*seen), len(paths))
 	}
 	if h := (*seen)[0].Header; h.Get("X-API-Key") != "k" || !strings.HasPrefix(h.Get("User-Agent"), "greyhoundapi-go/") {
 		t.Fatal("key or user agent not sent")

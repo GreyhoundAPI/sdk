@@ -1780,3 +1780,195 @@ type Reference struct {
 	RaceStatuses   []string          `json:"race_statuses"`
 	RunnerStatuses []string          `json:"runner_statuses"`
 }
+
+// DogName is part of an answer.
+type DogName struct {
+	DogID   *int64  `json:"dog_id"`
+	DogName *string `json:"dog_name"`
+}
+
+// ChangedPosition is part of an answer.
+type ChangedPosition struct {
+	Position   *int64   `json:"position"`
+	Trap       *int64   `json:"trap"`
+	DogID      *int64   `json:"dog_id"`
+	RunTimeS   *float64 `json:"run_time_s"`
+	SectionalS *float64 `json:"sectional_s"`
+}
+
+// RaceChange is part of an answer.
+type RaceChange struct {
+	At                   *string           `json:"at"`
+	Type                 *string           `json:"type"`
+	Trap                 *int64            `json:"trap"`
+	PreviousTrap         *int64            `json:"previous_trap"`
+	DogID                *int64            `json:"dog_id"`
+	DogName              *string           `json:"dog_name"`
+	ReplacedBy           *DogName          `json:"replaced_by"`
+	Replaces             *DogName          `json:"replaces"`
+	ResultStatus         *string           `json:"result_status"`
+	PreviousResultStatus *string           `json:"previous_result_status"`
+	ChangedFields        []string          `json:"changed_fields"`
+	Positions            []ChangedPosition `json:"positions"`
+}
+
+// NextTimeOut is part of an answer.
+type NextTimeOut struct {
+	Finished    *int64   `json:"finished"`
+	RunAgain    *int64   `json:"run_again"`
+	NotYetRun   *int64   `json:"not_yet_run"`
+	Won         *int64   `json:"won"`
+	WinPct      *float64 `json:"win_pct"`
+	UsualWon    *float64 `json:"usual_won"`
+	UsualWinPct *float64 `json:"usual_win_pct"`
+}
+
+// NextRunsComparedWith is part of an answer.
+type NextRunsComparedWith struct {
+	Region        *string     `json:"region"`
+	Grade         *string     `json:"grade"`
+	DistanceFromM *int64      `json:"distance_from_m"`
+	DistanceToM   *int64      `json:"distance_to_m"`
+	FromMonth     *string     `json:"from_month"`
+	ToMonth       *string     `json:"to_month"`
+	NextRuns      *int64      `json:"next_runs"`
+	Widened       interface{} `json:"widened"`
+}
+
+// NextRun is part of an answer.
+type NextRun struct {
+	RaceID       *int64      `json:"race_id"`
+	DateLocal    *string     `json:"date_local"`
+	Region       *string     `json:"region"`
+	Track        interface{} `json:"track"`
+	Grade        *string     `json:"grade"`
+	DistanceM    *int64      `json:"distance_m"`
+	Runners      *int64      `json:"runners"`
+	Position     *int64      `json:"position"`
+	RunnerStatus *string     `json:"runner_status"`
+}
+
+// NextRunsRunner is part of an answer.
+type NextRunsRunner struct {
+	Position *int64    `json:"position"`
+	Trap     *int64    `json:"trap"`
+	DogID    *int64    `json:"dog_id"`
+	DogName  *string   `json:"dog_name"`
+	RunAgain *int64    `json:"run_again"`
+	NextRuns []NextRun `json:"next_runs"`
+}
+
+// RaceNextRuns is part of an answer.
+type RaceNextRuns struct {
+	RaceID       *int64                `json:"race_id"`
+	Region       *string               `json:"region"`
+	Track        *TrackRef             `json:"track"`
+	DateLocal    *string               `json:"date_local"`
+	Grade        *string               `json:"grade"`
+	DistanceM    *int64                `json:"distance_m"`
+	SoFar        interface{}           `json:"so_far"`
+	Verdict      *string               `json:"verdict"`
+	NextTimeOut  *NextTimeOut          `json:"next_time_out"`
+	ComparedWith *NextRunsComparedWith `json:"compared_with"`
+	Runners      []NextRunsRunner      `json:"runners"`
+}
+
+// PriceReading is part of an answer.
+type PriceReading struct {
+	ReadAt           *string  `json:"read_at"`
+	SecondsBeforeOff *float64 `json:"seconds_before_off"`
+	BackPrice        *float64 `json:"back_price"`
+	LayPrice         *float64 `json:"lay_price"`
+}
+
+// MarketHistoryRunner is part of an answer.
+type MarketHistoryRunner struct {
+	DogID   *int64         `json:"dog_id"`
+	DogName *string        `json:"dog_name"`
+	Trap    *int64         `json:"trap"`
+	Prices  []PriceReading `json:"prices"`
+}
+
+// RaceMarketHistory is part of an answer.
+type RaceMarketHistory struct {
+	RaceID         *int64                `json:"race_id"`
+	ScheduledStart *LocalTime            `json:"scheduled_start"`
+	Off            *Off                  `json:"off"`
+	Runners        []MarketHistoryRunner `json:"runners"`
+}
+
+// CurrentMarketRunner is part of an answer.
+type CurrentMarketRunner struct {
+	Trap       *int64   `json:"trap"`
+	DogID      *int64   `json:"dog_id"`
+	DogName    *string  `json:"dog_name"`
+	BackPrice  *float64 `json:"back_price"`
+	LayPrice   *float64 `json:"lay_price"`
+	LastUpdate *string  `json:"last_update"`
+}
+
+// CurrentMarket is part of an answer.
+type CurrentMarket struct {
+	RaceID         *int64                `json:"race_id"`
+	Track          *TrackRef             `json:"track"`
+	RaceNumber     *int64                `json:"race_number"`
+	ScheduledStart *LocalTime            `json:"scheduled_start"`
+	Status         *string               `json:"status"`
+	Runners        []CurrentMarketRunner `json:"runners"`
+}
+
+// TrapHistoryPeriod is part of an answer.
+type TrapHistoryPeriod struct {
+	From  *string `json:"from"`
+	To    *string `json:"to"`
+	Races *int64  `json:"races"`
+}
+
+// TrapHistoryFigures is part of an answer.
+type TrapHistoryFigures struct {
+	Ran            *int64   `json:"ran"`
+	Won            *int64   `json:"won"`
+	Expected       *float64 `json:"expected"`
+	WonWhenRanPct  *float64 `json:"won_when_ran_pct"`
+	EvenWhenRanPct *float64 `json:"even_when_ran_pct"`
+}
+
+// TrapHistoryTrap is part of an answer.
+type TrapHistoryTrap struct {
+	Trap      *int64              `json:"trap"`
+	Verdict   *string             `json:"verdict"`
+	Direction *string             `json:"direction"`
+	ChancePct *float64            `json:"chance_pct"`
+	Recent    *TrapHistoryFigures `json:"recent"`
+	Before    *TrapHistoryFigures `json:"before"`
+}
+
+// TrapHistoryMonthTrap is part of an answer.
+type TrapHistoryMonthTrap struct {
+	Trap     *int64   `json:"trap"`
+	Ran      *int64   `json:"ran"`
+	Won      *int64   `json:"won"`
+	Expected *float64 `json:"expected"`
+}
+
+// TrapHistoryMonth is part of an answer.
+type TrapHistoryMonth struct {
+	Month *string                `json:"month"`
+	Races *int64                 `json:"races"`
+	Traps []TrapHistoryMonthTrap `json:"traps"`
+}
+
+// TrapHistory is part of an answer.
+type TrapHistory struct {
+	TrackID   *int64             `json:"track_id"`
+	Name      *string            `json:"name"`
+	Region    *string            `json:"region"`
+	DistanceM *int64             `json:"distance_m"`
+	Verdict   *string            `json:"verdict"`
+	Answer    *string            `json:"answer"`
+	Note      *string            `json:"note"`
+	Recent    *TrapHistoryPeriod `json:"recent"`
+	Before    *TrapHistoryPeriod `json:"before"`
+	Traps     []TrapHistoryTrap  `json:"traps"`
+	Months    []TrapHistoryMonth `json:"months"`
+}

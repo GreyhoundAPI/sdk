@@ -47,7 +47,7 @@ Not every figure is recorded everywhere: older years hold fewer than recent ones
 
 **The clients**
 
-- **All 64 endpoints** in all four languages, one method each
+- **All 69 endpoints** in all four languages, one method each
 - **Typed answers** in Python, TypeScript and Go: your editor knows every field
 - **Paging done for you**: loop over a list and the next page is fetched when you reach it
 - **Limits handled**: the per-minute limit is waited out, a dropped connection is tried again, a used-up quota is reported at once
@@ -68,13 +68,13 @@ PHP installs by name. The others install straight from this repository.
 **Python**
 
 ```sh
-pip install "https://github.com/GreyhoundAPI/sdk/archive/refs/heads/main.zip#subdirectory=python"
+pip install greyhoundapi
 ```
 
 **JavaScript and TypeScript**
 
 ```sh
-npm install https://github.com/GreyhoundAPI/sdk/archive/refs/heads/main.tar.gz
+npm install @greyhoundapi/sdk
 ```
 
 **PHP**
@@ -223,6 +223,9 @@ Every answer has two parts: `data` is what you asked for, `meta` is about the an
 | How is this kennel doing this year? | `trainer_stats` |
 | Was it raining when they ran? | `race_weather` |
 | What has finished since I last looked? | `latest_results` |
+| Have the dogs of this race won since? | `race_next_runs` |
+| Has a trap stopped winning? | `track_trap_history` |
+| Which races changed since I last looked? | `races` with `updated_since`, `race_changes` |
 | What happened to each dog in the race? | `race_comments`, `race_writeup` |
 
 People build form tools, race pages, kennel and breeding records, model training sets, club sites and live results boards on it.
@@ -276,7 +279,7 @@ for race in gapi.paginate(gapi.latest_results, since=newest):
 The names are the same in every language, in that language's own style: `dog_form` is `dogForm` in PHP, `DogForm` in Go and `dogs.form` in JavaScript. Those marked Live Plus need that plan.
 
 <details>
-<summary><b>Show all 64</b></summary>
+<summary><b>Show all 69</b></summary>
 
 | Endpoint | What it gives | Python, PHP and Go | JavaScript | |
 | --- | --- | --- | --- | --- |
@@ -295,6 +298,8 @@ The names are the same in every language, in that language's own style: `dog_for
 | `/races/{race_id}/runners` | The runners of one race | `race_runners` | `races.runners` |  |
 | `/races/{race_id}/result` | Finishing order, times, sectionals and dividends | `race_result` | `races.result` |  |
 | `/races/{race_id}/status` | Scheduled, off, complete, void or abandoned | `race_status` | `races.status` |  |
+| `/races/{race_id}/changes` | Every change to the card and the result | `race_changes` | `races.changes` |  |
+| `/races/{race_id}/next-runs` | How its dogs have run since | `race_next_runs` | `races.nextRuns` |  |
 | `/races/{race_id}/precedents` | Earlier races most like this one | `race_precedents` | `races.precedents` | Live Plus |
 | `/races/{race_id}/field` | The field side by side | `race_field` | `races.field` | Live Plus |
 | `/races/{race_id}/analysis` | The figures behind the field, in one answer | `race_analysis` | `races.analysis` | Live Plus |
@@ -302,6 +307,8 @@ The names are the same in every language, in that language's own style: `dog_for
 | `/races/{race_id}/conditions` | How runners have done in these conditions | `race_conditions` | `races.conditions` | Live Plus |
 | `/races/{race_id}/form` | Recent runs of every runner, in one answer | `race_form` | `races.form` | Live Plus |
 | `/races/{race_id}/market` | Starting and exchange prices | `race_market` | `races.market` |  |
+| `/races/{race_id}/market/history` | Prices through the last three minutes | `race_market_history` | `races.marketHistory` |  |
+| `/markets` | Current prices for the races about to start | `markets` | `races.markets` |  |
 | **Weather** | | | | |
 | `/races/{race_id}/weather` | The weather at the track for that race | `race_weather` | `races.weather` |  |
 | **Meetings** | | | | |
@@ -337,6 +344,7 @@ The names are the same in every language, in that language's own style: `dog_for
 | `/tracks/{track_id}` | One track: distances, location and timezone | `track` | `tracks.get` |  |
 | `/tracks/{track_id}/races` | Races at a track | `track_races` | `tracks.races` |  |
 | `/tracks/{track_id}/stats` | Win rate of each trap, and track records | `track_stats` | `tracks.stats` |  |
+| `/tracks/{track_id}/trap-history` | Whether a trap wins more or less than it did | `track_trap_history` | `tracks.trapHistory` |  |
 | **Breeding** | | | | |
 | `/sires` | Sires, ranked or by name | `sires` | `sires.list` |  |
 | `/sires/{sire_id}/stats` | A sire's offspring in figures | `sire_stats` | `sires.stats` | Live Plus |
@@ -406,7 +414,7 @@ These come with the API itself and need no client library:
 
 ## Moving from version 1
 
-Version 2 goes from 35 endpoints to 64 and adds Ireland. Code written for version 1 works as it did, with one change: `sire_progeny` and `dam_progeny` take a `sire_id` or `dam_id` instead of a name. Find the id with `sires` or `dams`. The Python and Go guides list what else is stricter.
+Version 2 went from 35 endpoints to 64 and added Ireland. Code written for version 1 works as it did, with one change: `sire_progeny` and `dam_progeny` take a `sire_id` or `dam_id` instead of a name. Find the id with `sires` or `dams`. The Python and Go guides list what else is stricter.
 
 ## Help
 

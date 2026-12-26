@@ -2,7 +2,7 @@
 
 The official Go client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyhound racing data for Great Britain, Ireland and Australia.
 
-- **All 64 endpoints**, one method each
+- **All 69 endpoints**, one method each
 - **A struct for every answer**, and `Decode` to fill it
 - **Standard library only**, Go 1.18 or newer, safe for many goroutines at once
 - **Looks after itself**: walks through pages, waits out the per-minute limit, retries a dropped connection, and stops when your context does
@@ -208,6 +208,8 @@ An id can be a number or text. `params` is a `greyhoundapi.Params`, or nil.
 | `RaceRunners(raceId)` | The runners of one race |  |
 | `RaceResult(raceId)` | Finishing order, times, sectionals and dividends |  |
 | `RaceStatus(raceId)` | Scheduled, off, complete, void or abandoned |  |
+| `RaceChanges(raceId, params)` | Every change to the card and the result |  |
+| `RaceNextRuns(raceId, params)` | How its dogs have run since |  |
 | `RacePrecedents(raceId, params)` | Earlier races most like this one | Live Plus |
 | `RaceField(raceId)` | The field side by side | Live Plus |
 | `RaceAnalysis(raceId)` | The figures behind the field, in one answer | Live Plus |
@@ -215,6 +217,8 @@ An id can be a number or text. `params` is a `greyhoundapi.Params`, or nil.
 | `RaceConditions(raceId)` | How runners have done in these conditions | Live Plus |
 | `RaceForm(raceId, params)` | Recent runs of every runner, in one answer | Live Plus |
 | `RaceMarket(raceId)` | Starting and exchange prices |  |
+| `RaceMarketHistory(raceId, params)` | Prices through the last three minutes |  |
+| `Markets(params)` | Current prices for the races about to start |  |
 
 ### Weather
 
@@ -274,6 +278,7 @@ An id can be a number or text. `params` is a `greyhoundapi.Params`, or nil.
 | `Track(trackId)` | One track: distances, location and timezone |  |
 | `TrackRaces(trackId, params)` | Races at a track |  |
 | `TrackStats(trackId)` | Win rate of each trap, and track records |  |
+| `TrackTrapHistory(trackId, params)` | Whether a trap wins more or less than it did |  |
 
 ### Breeding
 

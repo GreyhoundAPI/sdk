@@ -13,7 +13,7 @@
  * Documentation: https://greyhoundapi.com/documentation
  */
 
-const VERSION = "2.0.1";
+const VERSION = "2.1.0";
 const DEFAULT_BASE_URL = "https://api.greyhoundapi.com/v1";
 
 /** Thrown for any answer that is not a success, or when nothing answered. */
@@ -70,6 +70,10 @@ export class GreyhoundAPI {
       conditions: (raceId) => this.request("GET", `/races/${enc(raceId)}/conditions`),
       form: (raceId, params) => this.request("GET", `/races/${enc(raceId)}/form`, { params }),
       market: (raceId) => this.request("GET", `/races/${enc(raceId)}/market`),
+      changes: (raceId, params) => this.request("GET", `/races/${enc(raceId)}/changes`, { params }),
+      nextRuns: (raceId, params) => this.request("GET", `/races/${enc(raceId)}/next-runs`, { params }),
+      marketHistory: (raceId, params) => this.request("GET", `/races/${enc(raceId)}/market/history`, { params }),
+      markets: (params) => this.request("GET", "/markets", { params }),
     };
     this.writeups = {
       upcoming: (params) => this.request("GET", "/writeups/upcoming", { params }),
@@ -122,6 +126,7 @@ export class GreyhoundAPI {
       get: (trackId) => this.request("GET", `/tracks/${enc(trackId)}`),
       races: (trackId, params) => this.request("GET", `/tracks/${enc(trackId)}/races`, { params }),
       stats: (trackId) => this.request("GET", `/tracks/${enc(trackId)}/stats`),
+      trapHistory: (trackId, params) => this.request("GET", `/tracks/${enc(trackId)}/trap-history`, { params }),
     };
     this.sires = {
       list: (params) => this.request("GET", "/sires", { params }),

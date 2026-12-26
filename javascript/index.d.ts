@@ -1,4 +1,4 @@
-// Type definitions for @greyhoundapi/sdk 2.0.1
+// Type definitions for @greyhoundapi/sdk 2.1.0
 // Generated from the same endpoint list as the documentation.
 
 export interface GreyhoundAPIOptions {
@@ -1704,6 +1704,179 @@ export interface Reference {
 
 // ---- filters ----
 
+export interface DogName {
+  dog_id?: number | null;
+  dog_name?: string | null;
+}
+
+export interface ChangedPosition {
+  position?: number | null;
+  trap?: number | null;
+  dog_id?: number | null;
+  run_time_s?: number | null;
+  sectional_s?: number | null;
+}
+
+export interface RaceChange {
+  at?: string | null;
+  type?: string | null;
+  trap?: number | null;
+  previous_trap?: number | null;
+  dog_id?: number | null;
+  dog_name?: string | null;
+  replaced_by?: DogName | null;
+  replaces?: DogName | null;
+  result_status?: string | null;
+  previous_result_status?: string | null;
+  changed_fields?: Array<string> | null;
+  positions?: Array<ChangedPosition> | null;
+}
+
+export interface NextTimeOut {
+  finished?: number | null;
+  run_again?: number | null;
+  not_yet_run?: number | null;
+  won?: number | null;
+  win_pct?: number | null;
+  usual_won?: number | null;
+  usual_win_pct?: number | null;
+}
+
+export interface NextRunsComparedWith {
+  region?: string | null;
+  grade?: string | null;
+  distance_from_m?: number | null;
+  distance_to_m?: number | null;
+  from_month?: string | null;
+  to_month?: string | null;
+  next_runs?: number | null;
+  widened?: unknown | null;
+}
+
+export interface NextRun {
+  race_id?: number | null;
+  date_local?: string | null;
+  region?: string | null;
+  track?: unknown | null;
+  grade?: string | null;
+  distance_m?: number | null;
+  runners?: number | null;
+  position?: number | null;
+  runner_status?: string | null;
+}
+
+export interface NextRunsRunner {
+  position?: number | null;
+  trap?: number | null;
+  dog_id?: number | null;
+  dog_name?: string | null;
+  run_again?: number | null;
+  next_runs?: Array<NextRun> | null;
+}
+
+export interface RaceNextRuns {
+  race_id?: number | null;
+  region?: string | null;
+  track?: TrackRef | null;
+  date_local?: string | null;
+  grade?: string | null;
+  distance_m?: number | null;
+  so_far?: unknown | null;
+  verdict?: string | null;
+  next_time_out?: NextTimeOut | null;
+  compared_with?: NextRunsComparedWith | null;
+  runners?: Array<NextRunsRunner> | null;
+}
+
+export interface PriceReading {
+  read_at?: string | null;
+  seconds_before_off?: number | null;
+  back_price?: number | null;
+  lay_price?: number | null;
+}
+
+export interface MarketHistoryRunner {
+  dog_id?: number | null;
+  dog_name?: string | null;
+  trap?: number | null;
+  prices?: Array<PriceReading> | null;
+}
+
+export interface RaceMarketHistory {
+  race_id?: number | null;
+  scheduled_start?: LocalTime | null;
+  off?: Off | null;
+  runners?: Array<MarketHistoryRunner> | null;
+}
+
+export interface CurrentMarketRunner {
+  trap?: number | null;
+  dog_id?: number | null;
+  dog_name?: string | null;
+  back_price?: number | null;
+  lay_price?: number | null;
+  last_update?: string | null;
+}
+
+export interface CurrentMarket {
+  race_id?: number | null;
+  track?: TrackRef | null;
+  race_number?: number | null;
+  scheduled_start?: LocalTime | null;
+  status?: string | null;
+  runners?: Array<CurrentMarketRunner> | null;
+}
+
+export interface TrapHistoryPeriod {
+  from?: string | null;
+  to?: string | null;
+  races?: number | null;
+}
+
+export interface TrapHistoryFigures {
+  ran?: number | null;
+  won?: number | null;
+  expected?: number | null;
+  won_when_ran_pct?: number | null;
+  even_when_ran_pct?: number | null;
+}
+
+export interface TrapHistoryTrap {
+  trap?: number | null;
+  verdict?: string | null;
+  direction?: string | null;
+  chance_pct?: number | null;
+  recent?: TrapHistoryFigures | null;
+  before?: TrapHistoryFigures | null;
+}
+
+export interface TrapHistoryMonthTrap {
+  trap?: number | null;
+  ran?: number | null;
+  won?: number | null;
+  expected?: number | null;
+}
+
+export interface TrapHistoryMonth {
+  month?: string | null;
+  races?: number | null;
+  traps?: Array<TrapHistoryMonthTrap> | null;
+}
+
+export interface TrapHistory {
+  track_id?: number | null;
+  name?: string | null;
+  region?: string | null;
+  distance_m?: number | null;
+  verdict?: string | null;
+  answer?: string | null;
+  note?: string | null;
+  recent?: TrapHistoryPeriod | null;
+  before?: TrapHistoryPeriod | null;
+  traps?: Array<TrapHistoryTrap> | null;
+  months?: Array<TrapHistoryMonth> | null;
+}
+
 export interface RacecardsTodayParams {
   /** Filter by region code: GB, AU or IE. */
   region?: RegionCode | null;
@@ -1724,12 +1897,16 @@ export interface RacecardsTodayParams {
 }
 
 export interface RacecardsUpcomingParams {
-  /** Window size in hours, 1–48. Defaults to 8. */
+  /** Window size in hours, 1–48. Defaults to 8, or 48 when dog_id or trainer_id is sent. */
   hours?: number | null;
   /** Filter by region code: GB, AU or IE. */
   region?: RegionCode | null;
   /** Filter to a single track. Track IDs come from List tracks. */
   track_id?: number | null;
+  /** Only cards these dogs are on: one id, or up to 50. Withdrawn dogs do not count. */
+  dog_id?: Ids | null;
+  /** Only cards this trainer has a runner on. */
+  trainer_id?: number | null;
   /** Filter by composed grade, e.g. A2, S1, D3, OR. */
   grade?: string | null;
   /** Opaque pagination cursor from the previous response's meta.next_cursor. */
@@ -1759,12 +1936,59 @@ export interface RacesListParams {
   is_handicap?: boolean | null;
   /** Lifecycle filter: scheduled, off, results_pending, complete, void, abandoned. */
   status?: string | null;
+  /** Only races whose card, runners or result changed after this UTC time, oldest change first. Follow meta.next_cursor. Not with page. */
+  updated_since?: string | Date | null;
   /** Opaque pagination cursor from the previous response's meta.next_cursor. */
   cursor?: string | null;
   /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
   limit?: number | null;
   /** Page number (1-based), a simpler alternative to cursor. When set, the response also returns meta.page, meta.per_page, meta.total, meta.total_pages, meta.next_page and meta.prev_page. The first page carries these even without page. Prefer cursor for long lists; use page for browsing or date-filtered queries. */
   page?: number | null;
+}
+
+export interface RacesChangesParams {
+  /** Only changes seen after this UTC time. Use at of the last change you have. */
+  since?: string | Date | null;
+}
+
+export interface RacesNextRunsParams {
+  /** Count only runs that went off before this UTC time, in the runs and in the comparison. Must be later than the race. Defaults to now. */
+  as_of?: string | Date | null;
+}
+
+export interface RacesMarketHistoryParams {
+  /** Only the last price at or before this many seconds before the off, 0 to 3600. Not with from, to or cursor. */
+  seconds_before_off?: number | null;
+  /** Only this dog. */
+  dog_id?: number | null;
+  /** Readings at or after this UTC time. */
+  from?: string | Date | null;
+  /** Readings at or before this UTC time. */
+  to?: string | Date | null;
+  /** Opaque pagination cursor from the previous response's meta.next_cursor. */
+  cursor?: string | null;
+  /** Readings per page, 1 to 50. Every runner is read at the same moment, so 50 means up to 50 prices per dog. */
+  limit?: number | null;
+}
+
+export interface RacesMarketsParams {
+  /** Races that start within this many minutes, 1 to 60. Defaults to 5 when no ids are sent. */
+  minutes_to_off?: number | null;
+  /** Races to read, up to 50 ids, dash or comma separated. Each id costs one call against your rate limit. If any id has no record the whole request is refused with 400 invalid_id. */
+  ids?: Ids | null;
+  /** Filter by region code: GB, AU or IE. */
+  region?: RegionCode | null;
+  /** Only races with a newer price than this UTC time. Send meta.last_update of your last answer. The last ten seconds are read again, so a race can repeat. */
+  changed_since?: string | Date | null;
+  /** Opaque pagination cursor from the previous response's meta.next_cursor. */
+  cursor?: string | null;
+  /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
+  limit?: number | null;
+}
+
+export interface TracksTrapHistoryParams {
+  /** Race distance in metres. A distance not raced at the track is a 404, which lists those that are. */
+  distance_m: number;
 }
 
 export interface WriteupsUpcomingParams {
@@ -2189,6 +2413,14 @@ export class GreyhoundAPI {
     form(raceId: Id, params?: RacesFormParams): Promise<Envelope<RaceForm>>;
     /** Factual market data for a race: each runner's starting price plus the best Betfair back and lay prices captured seconds before the off, with the exchange selection id and the time they were taken. */
     market(raceId: Id): Promise<Envelope<RaceMarket>>;
+    /** Every change to a race's card or its result, oldest first: withdrawals, reserves, new runners, changed traps, redrawn cards and corrected results. They stay readable after the race. */
+    changes(raceId: Id, params?: RacesChangesParams): Promise<Envelope<RaceChange[]>>;
+    /** How the finishers of one race have run since: the next three runs of each, how many won next time out, and how that compares with what is usual for the grade. */
+    nextRuns(raceId: Id, params?: RacesNextRunsParams): Promise<Envelope<RaceNextRuns>>;
+    /** Each runner's back and lay price through the last three minutes before the off, in time order, each with how many seconds before the off it was read. */
+    marketHistory(raceId: Id, params?: RacesMarketHistoryParams): Promise<Envelope<RaceMarketHistory>>;
+    /** The current back and lay price of every runner in the races about to start, soonest first. Withdrawn dogs are left out, and prices are null before the market opens. */
+    markets(params?: RacesMarketsParams): Promise<Envelope<CurrentMarket[]>>;
   };
 
   writeups: {
@@ -2285,6 +2517,8 @@ export class GreyhoundAPI {
     races(trackId: Id, params?: TracksRacesParams): Promise<Envelope<Race[]>>;
     /** Descriptive statistics for a track: trap-by-trap win counts and percentages per distance, and the track record at each distance, recomputed nightly from results. */
     stats(trackId: Id): Promise<Envelope<TrackStats>>;
+    /** Whether a trap wins more or less than it did: each trap's wins over the last 90 days beside the year before, at one distance, with the last twelve months one by one. */
+    trapHistory(trackId: Id, params: TracksTrapHistoryParams): Promise<Envelope<TrapHistory>>;
   };
 
   sires: {

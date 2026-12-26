@@ -15,7 +15,7 @@ namespace GreyhoundApi;
  */
 class Client
 {
-    const VERSION = '2.0.1';
+    const VERSION = '2.1.0';
 
     /** @var string */
     private $apiKey;
@@ -98,9 +98,13 @@ class Client
      * GET /racecards/upcoming
      *
      * Filters:
-     *   - hours (int): Window size in hours, 1–48. Defaults to 8.
+     *   - hours (int): Window size in hours, 1–48. Defaults to 8, or 48 when dog_id or trainer_id is
+     *     sent.
      *   - region (string): Filter by region code: GB, AU or IE.
      *   - track_id (int): Filter to a single track. Track IDs come from List tracks.
+     *   - dog_id (int|string|array): Only cards these dogs are on: one id, or up to 50. Withdrawn dogs
+     *     do not count.
+     *   - trainer_id (int): Only cards this trainer has a runner on.
      *   - grade (string): Filter by composed grade, e.g. A2, S1, D3, OR.
      *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
      *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
@@ -141,6 +145,8 @@ class Client
      *   - is_handicap (bool): Restrict to handicap or non-handicap races.
      *   - status (string): Lifecycle filter: scheduled, off, results_pending, complete, void,
      *     abandoned.
+     *   - updated_since (string|\DateTimeInterface): Only races whose card, runners or result changed
+     *     after this UTC time, oldest change first. Follow meta.next_cursor. Not with page.
      *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
      *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
      *   - page (int): Page number (1-based), a simpler alternative to cursor. When set, the response
@@ -315,6 +321,44 @@ class Client
         return $this->get('/races/' . self::enc($raceId) . '/status');
     }
 
+    /**
+     * Every change to a race's card or its result, oldest first: withdrawals, reserves, new runners,
+     * changed traps, redrawn cards and corrected results. They stay readable after the race.
+     *
+     * GET /races/{race_id}/changes
+     *
+     * Filters:
+     *   - since (string|\DateTimeInterface): Only changes seen after this UTC time. Use at of the last
+     *     change you have.
+     *
+     * @param int|string $raceId
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function raceChanges($raceId, array $params = []): array
+    {
+        return $this->get('/races/' . self::enc($raceId) . '/changes', $params);
+    }
+
+    /**
+     * How the finishers of one race have run since: the next three runs of each, how many won next time
+     * out, and how that compares with what is usual for the grade.
+     *
+     * GET /races/{race_id}/next-runs
+     *
+     * Filters:
+     *   - as_of (string|\DateTimeInterface): Count only runs that went off before this UTC time, in the
+     *     runs and in the comparison. Must be later than the race. Defaults to now.
+     *
+     * @param int|string $raceId
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function raceNextRuns($raceId, array $params = []): array
+    {
+        return $this->get('/races/' . self::enc($raceId) . '/next-runs', $params);
+    }
+
     // ---- dogs ----
 
     /**
@@ -464,6 +508,58 @@ class Client
     public function raceMarket($raceId): array
     {
         return $this->get('/races/' . self::enc($raceId) . '/market');
+    }
+
+    /**
+     * Each runner's back and lay price through the last three minutes before the off, in time order,
+     * each with how many seconds before the off it was read.
+     *
+     * GET /races/{race_id}/market/history
+     *
+     * Filters:
+     *   - seconds_before_off (int): Only the last price at or before this many seconds before the off,
+     *     0 to 3600. Not with from, to or cursor.
+     *   - dog_id (int): Only this dog.
+     *   - from (string|\DateTimeInterface): Readings at or after this UTC time.
+     *   - to (string|\DateTimeInterface): Readings at or before this UTC time.
+     *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
+     *   - limit (int): Readings per page, 1 to 50. Every runner is read at the same moment, so 50 means
+     *     up to 50 prices per dog.
+     *
+     * @param int|string $raceId
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function raceMarketHistory($raceId, array $params = []): array
+    {
+        return $this->get('/races/' . self::enc($raceId) . '/market/history', $params);
+    }
+
+    /**
+     * The current back and lay price of every runner in the races about to start, soonest first.
+     * Withdrawn dogs are left out, and prices are null before the market opens.
+     *
+     * GET /markets
+     *
+     * Filters:
+     *   - minutes_to_off (int): Races that start within this many minutes, 1 to 60. Defaults to 5 when
+     *     no ids are sent.
+     *   - ids (int|string|array): Races to read, up to 50 ids, dash or comma separated. Each id costs
+     *     one call against your rate limit. If any id has no record the whole request is refused with
+     *     400 invalid_id.
+     *   - region (string): Filter by region code: GB, AU or IE.
+     *   - changed_since (string|\DateTimeInterface): Only races with a newer price than this UTC time.
+     *     Send meta.last_update of your last answer. The last ten seconds are read again, so a race can
+     *     repeat.
+     *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
+     *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+     *
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function markets(array $params = []): array
+    {
+        return $this->get('/markets', $params);
     }
 
     // ---- results ----
@@ -1140,6 +1236,25 @@ class Client
     public function trackStats($trackId): array
     {
         return $this->get('/tracks/' . self::enc($trackId) . '/stats');
+    }
+
+    /**
+     * Whether a trap wins more or less than it did: each trap's wins over the last 90 days beside the
+     * year before, at one distance, with the last twelve months one by one.
+     *
+     * GET /tracks/{track_id}/trap-history
+     *
+     * Filters:
+     *   - distance_m (int, required): Race distance in metres. A distance not raced at the track is a
+     *     404, which lists those that are.
+     *
+     * @param int|string $trackId
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function trackTrapHistory($trackId, array $params): array
+    {
+        return $this->get('/tracks/' . self::enc($trackId) . '/trap-history', $params);
     }
 
     // ---- breeding ----

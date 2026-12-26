@@ -2,7 +2,7 @@
 
 The official client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyhound racing data for Great Britain, Ireland and Australia.
 
-- **All 64 endpoints**, grouped the way you would look for them: `races`, `dogs`, `tracks`
+- **All 69 endpoints**, grouped the way you would look for them: `races`, `dogs`, `tracks`
 - **Full TypeScript types** for every filter and every field of every answer
 - **No dependencies and no build step**: Node 18 or newer, or a modern browser
 - **Looks after itself**: walks through pages, waits out the per-minute limit, and retries a dropped connection
@@ -10,7 +10,7 @@ The official client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyho
 ## Install
 
 ```sh
-npm install https://github.com/GreyhoundAPI/sdk/archive/refs/heads/main.tar.gz
+npm install @greyhoundapi/sdk
 ```
 
 ## Get a key
@@ -186,6 +186,8 @@ new GreyhoundAPI({ apiKey, timeout: 30000, maxRetries: 2, maxWait: 60000 }); // 
 | `races.runners(raceId)` | The runners of one race |  |
 | `races.result(raceId)` | Finishing order, times, sectionals and dividends |  |
 | `races.status(raceId)` | Scheduled, off, complete, void or abandoned |  |
+| `races.changes(raceId, params)` | Every change to the card and the result |  |
+| `races.nextRuns(raceId, params)` | How its dogs have run since |  |
 | `races.precedents(raceId, params?)` | Earlier races most like this one | Live Plus |
 | `races.field(raceId)` | The field side by side | Live Plus |
 | `races.analysis(raceId)` | The figures behind the field, in one answer | Live Plus |
@@ -193,6 +195,8 @@ new GreyhoundAPI({ apiKey, timeout: 30000, maxRetries: 2, maxWait: 60000 }); // 
 | `races.conditions(raceId)` | How runners have done in these conditions | Live Plus |
 | `races.form(raceId, params?)` | Recent runs of every runner, in one answer | Live Plus |
 | `races.market(raceId)` | Starting and exchange prices |  |
+| `races.marketHistory(raceId, params)` | Prices through the last three minutes |  |
+| `races.markets(params)` | Current prices for the races about to start |  |
 
 ### Weather
 
@@ -252,6 +256,7 @@ new GreyhoundAPI({ apiKey, timeout: 30000, maxRetries: 2, maxWait: 60000 }); // 
 | `tracks.get(trackId)` | One track: distances, location and timezone |  |
 | `tracks.races(trackId, params?)` | Races at a track |  |
 | `tracks.stats(trackId)` | Win rate of each trap, and track records |  |
+| `tracks.trapHistory(trackId, params)` | Whether a trap wins more or less than it did |  |
 
 ### Breeding
 

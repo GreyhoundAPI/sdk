@@ -2,7 +2,7 @@
 
 The official Python client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyhound racing data for Great Britain, Australia and Ireland.
 
-- **All 64 endpoints**, one method each, with every filter as a named argument
+- **All 69 endpoints**, one method each, with every filter as a named argument
 - **Typed**: your editor knows every field of every answer, and a misspelt filter is caught before you run it
 - **No dependencies**: standard library only, Python 3.9 or newer
 - **Looks after itself**: walks through pages for you, waits out the per-minute limit, and retries a dropped connection
@@ -10,7 +10,7 @@ The official Python client for the **[GreyhoundAPI](https://greyhoundapi.com)**:
 ## Install
 
 ```sh
-pip install "https://github.com/GreyhoundAPI/sdk/archive/refs/heads/main.zip#subdirectory=python"
+pip install greyhoundapi
 ```
 
 ## Get a key
@@ -184,6 +184,8 @@ GreyhoundAPI(api_key=key, timeout=30, max_retries=2, max_wait=60)   # max_retrie
 | `race_runners(race_id)` | The runners of one race |  |
 | `race_result(race_id)` | Finishing order, times, sectionals and dividends |  |
 | `race_status(race_id)` | Scheduled, off, complete, void or abandoned |  |
+| `race_changes(race_id, ...)` | Every change to the card and the result |  |
+| `race_next_runs(race_id, ...)` | How its dogs have run since |  |
 | `race_precedents(race_id, ...)` | Earlier races most like this one | Live Plus |
 | `race_field(race_id)` | The field side by side | Live Plus |
 | `race_analysis(race_id)` | The figures behind the field, in one answer | Live Plus |
@@ -191,6 +193,8 @@ GreyhoundAPI(api_key=key, timeout=30, max_retries=2, max_wait=60)   # max_retrie
 | `race_conditions(race_id)` | How runners have done in these conditions | Live Plus |
 | `race_form(race_id, ...)` | Recent runs of every runner, in one answer | Live Plus |
 | `race_market(race_id)` | Starting and exchange prices |  |
+| `race_market_history(race_id, ...)` | Prices through the last three minutes |  |
+| `markets(...)` | Current prices for the races about to start |  |
 
 ### Weather
 
@@ -250,6 +254,7 @@ GreyhoundAPI(api_key=key, timeout=30, max_retries=2, max_wait=60)   # max_retrie
 | `track(track_id)` | One track: distances, location and timezone |  |
 | `track_races(track_id, ...)` | Races at a track |  |
 | `track_stats(track_id)` | Win rate of each trap, and track records |  |
+| `track_trap_history(track_id, distance_m)` | Whether a trap wins more or less than it did |  |
 
 ### Breeding
 

@@ -15,7 +15,7 @@ func (c *Client) RacecardsToday(p Params) (*Envelope, error) {
 // RacecardsUpcoming: A rolling window of the next greyhound races to jump across GB, AU and IE,
 // from the next hour up to the next 48, ordered by scheduled start time.
 //
-// Filters: hours, region, track_id, grade, cursor, limit, page.
+// Filters: hours, dog_id, trainer_id, region, track_id, grade, cursor, limit, page.
 //
 // Decode into []Race.
 func (c *Client) RacecardsUpcoming(p Params) (*Envelope, error) {
@@ -28,7 +28,7 @@ func (c *Client) RacecardsUpcoming(p Params) (*Envelope, error) {
 // handicap flag and lifecycle status, with cursor pagination.
 //
 // Filters: ids, date_from, date_to, region, track_id, grade, distance_m, is_handicap, status,
-// cursor, limit, page.
+// updated_since, cursor, limit, page.
 //
 // Decode into []Race.
 func (c *Client) Races(p Params) (*Envelope, error) {
@@ -125,6 +125,27 @@ func (c *Client) RaceStatus(raceID interface{}) (*Envelope, error) {
 	return c.Do("GET", "/races/"+esc(raceID)+"/status", nil)
 }
 
+// RaceChanges: every change to a race's card or its result, oldest first: withdrawals, reserves,
+// new runners, changed traps, redrawn cards and corrected results. They stay readable after the
+// race.
+//
+// Filters: since.
+//
+// Decode into []RaceChange.
+func (c *Client) RaceChanges(raceID interface{}, p Params) (*Envelope, error) {
+	return c.Do("GET", "/races/"+esc(raceID)+"/changes", p)
+}
+
+// RaceNextRuns: how the finishers of one race have run since: the next three runs of each, how many
+// won next time out, and how that compares with what is usual for the grade.
+//
+// Filters: as_of.
+//
+// Decode into RaceNextRuns.
+func (c *Client) RaceNextRuns(raceID interface{}, p Params) (*Envelope, error) {
+	return c.Do("GET", "/races/"+esc(raceID)+"/next-runs", p)
+}
+
 // ---- dogs ----
 
 // DogLayoff: how a greyhound has run after different lengths of time off, shown beside how
@@ -212,6 +233,26 @@ func (c *Client) RaceForm(raceID interface{}, p Params) (*Envelope, error) {
 // Decode into RaceMarket.
 func (c *Client) RaceMarket(raceID interface{}) (*Envelope, error) {
 	return c.Do("GET", "/races/"+esc(raceID)+"/market", nil)
+}
+
+// RaceMarketHistory: each runner's back and lay price through the last three minutes before the
+// off, in time order, each with how many seconds before the off it was read.
+//
+// Filters: seconds_before_off, dog_id, from, to, cursor, limit.
+//
+// Decode into RaceMarketHistory.
+func (c *Client) RaceMarketHistory(raceID interface{}, p Params) (*Envelope, error) {
+	return c.Do("GET", "/races/"+esc(raceID)+"/market/history", p)
+}
+
+// Markets: the current back and lay price of every runner in the races about to start, soonest
+// first. Withdrawn dogs are left out, and prices are null before the market opens.
+//
+// Filters: minutes_to_off, ids, region, changed_since, cursor, limit.
+//
+// Decode into []CurrentMarket.
+func (c *Client) Markets(p Params) (*Envelope, error) {
+	return c.Do("GET", "/markets", p)
 }
 
 // ---- results ----
@@ -523,6 +564,16 @@ func (c *Client) TrackRaces(trackID interface{}, p Params) (*Envelope, error) {
 // Decode into TrackStats.
 func (c *Client) TrackStats(trackID interface{}) (*Envelope, error) {
 	return c.Do("GET", "/tracks/"+esc(trackID)+"/stats", nil)
+}
+
+// TrackTrapHistory: whether a trap wins more or less than it did: each trap's wins over the last 90
+// days beside the year before, at one distance, with the last twelve months one by one.
+//
+// Filters: distance_m (required).
+//
+// Decode into TrapHistory.
+func (c *Client) TrackTrapHistory(trackID interface{}, p Params) (*Envelope, error) {
+	return c.Do("GET", "/tracks/"+esc(trackID)+"/trap-history", p)
 }
 
 // ---- breeding ----
