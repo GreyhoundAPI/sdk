@@ -66,7 +66,7 @@ foreach ((new ReflectionClass(Client::class))->getMethods(ReflectionMethod::IS_P
     }
     $n++;
 }
-$is('69 methods, each on its own path', [69, []], [$n, $wrong]);
+$is('80 methods, each on its own path', [80, []], [$n, $wrong]);
 $is('sends the key and says what it is', ['k', 'greyhoundapi-php/' . Client::VERSION], [$seen()[0]['key'], $seen()[0]['ua']]);
 
 $plan([]);

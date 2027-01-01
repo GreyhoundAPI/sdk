@@ -2,7 +2,7 @@
 
 The official Go client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyhound racing data for Great Britain, Ireland and Australia.
 
-- **All 69 endpoints**, one method each
+- **All 80 endpoints**, one method each
 - **A struct for every answer**, and `Decode` to fill it
 - **Standard library only**, Go 1.18 or newer, safe for many goroutines at once
 - **Looks after itself**: walks through pages, waits out the per-minute limit, retries a dropped connection, and stops when your context does
@@ -198,6 +198,7 @@ An id can be a number or text. `params` is a `greyhoundapi.Params`, or nil.
 | `Results(params)` | Search results, by dog, trainer, winning trap and more |  |
 | `ResultsBreakdown(params)` | Counts across the archive, by trap, track, going, layoff and more |  |
 | `LatestResults(params)` | Results in the order they arrived |  |
+| `Leaderboards(params)` | Trainers, owners or dogs ranked by wins, runs or win rate |  |
 
 ### Races
 
@@ -219,6 +220,9 @@ An id can be a number or text. `params` is a `greyhoundapi.Params`, or nil.
 | `RaceMarket(raceId)` | Starting and exchange prices |  |
 | `RaceMarketHistory(raceId, params)` | Prices through the last three minutes |  |
 | `Markets(params)` | Current prices for the races about to start |  |
+| `Changes(params)` | What changed on any race: withdrawals, traps, start times and results |  |
+| `Events(params)` | Every event of the last 30 days, for a server that was down |  |
+| `Corrections(params)` | Past races, prices and dog ids that were corrected |  |
 
 ### Weather
 
@@ -251,6 +255,7 @@ An id can be a number or text. `params` is a `greyhoundapi.Params`, or nil.
 | `DogHeadToHead(dogId, rivalId)` | Every time two dogs have met |  |
 | `DogPace(dogId)` | Its early speed, by track and trip | Live Plus |
 | `DogStats(dogId, params)` | Its record, split by trap, track and distance | Live Plus |
+| `DogIdentity(dogID)` | Whether one dog is held as two records |  |
 
 ### Trainers
 
@@ -279,6 +284,9 @@ An id can be a number or text. `params` is a `greyhoundapi.Params`, or nil.
 | `TrackRaces(trackId, params)` | Races at a track |  |
 | `TrackStats(trackId)` | Win rate of each trap, and track records |  |
 | `TrackTrapHistory(trackId, params)` | Whether a trap wins more or less than it did |  |
+| `TrackStandardTimes(trackID, params)` | A normal time and sectional, by distance and grade |  |
+| `TrackFastest(trackID, params)` | The fastest runs over one distance, in any period |  |
+| `TrackWeatherEffect(trackID, params)` | What rain, wind and temperature do to times |  |
 
 ### Breeding
 
@@ -309,7 +317,10 @@ An id can be a number or text. `params` is a `greyhoundapi.Params`, or nil.
 | `Coverage(params)` | What was raced and what is held, day by day |  |
 | `Usage()` | What your key has used |  |
 | `Archive(params)` | What the archive holds, by track and distance |  |
+| `ArchiveCompleteness(params)` | How full each field is, by track and year | Every key |
 | `Reference()` | Codes and what they mean |  |
+| `FAQ(params)` | Answers about keys, plans, limits, errors and the data | Every key |
+| `FAQAnswer(faqID)` | One answer by its id | Every key |
 
 For anything newer than this version, call the path yourself: `gapi.Do("GET", "/races", greyhoundapi.Params{"region": "GB"})`.
 

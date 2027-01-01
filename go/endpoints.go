@@ -184,9 +184,11 @@ func (c *Client) RacePrecedents(raceID interface{}, p Params) (*Envelope, error)
 // RaceField: the whole field in one call: record here, grade record, layoff and the draw, per
 // runner.
 //
+// Filters: as_of. They may be left out.
+//
 // Decode into RaceField. Live Plus plan.
-func (c *Client) RaceField(raceID interface{}) (*Envelope, error) {
-	return c.Do("GET", "/races/"+esc(raceID)+"/field", nil)
+func (c *Client) RaceField(raceID interface{}, p ...Params) (*Envelope, error) {
+	return c.Do("GET", "/races/"+esc(raceID)+"/field", first(p))
 }
 
 // RaceAnalysis: conditions and measured early pace for one race in a single request, joined per
@@ -226,7 +228,7 @@ func (c *Client) RaceForm(raceID interface{}, p Params) (*Envelope, error) {
 	return c.Do("GET", "/races/"+esc(raceID)+"/form", p)
 }
 
-// RaceMarket: factual market data for a race: each runner's starting price plus the best Betfair
+// RaceMarket: factual market data for a race: each runner's starting price plus the best exchange
 // back and lay prices captured seconds before the off, with the exchange selection id and the time
 // they were taken.
 //
@@ -253,6 +255,37 @@ func (c *Client) RaceMarketHistory(raceID interface{}, p Params) (*Envelope, err
 // Decode into []CurrentMarket.
 func (c *Client) Markets(p Params) (*Envelope, error) {
 	return c.Do("GET", "/markets", p)
+}
+
+// Changes: what changed on any race, in one list, oldest first: dogs withdrawn, reserves given a
+// run, new traps, new start times and corrected results, each with its race, track and start time.
+//
+// Filters: since, type, region, track_id, dog_id, trainer_id, cursor, limit.
+//
+// Decode into []AnyChange.
+func (c *Client) Changes(p Params) (*Envelope, error) {
+	return c.Do("GET", "/changes", p)
+}
+
+// Events: every status change, result and card change that was sent on the stream and to webhooks
+// in the last 30 days, oldest first, each with its event id, so a server that was down can read
+// what it missed.
+//
+// Filters: since, event, region, track_id, race_id, cursor, limit.
+//
+// Decode into []Event.
+func (c *Client) Events(p Params) (*Envelope, error) {
+	return c.Do("GET", "/events", p)
+}
+
+// Corrections: which past races, prices and dog ids have been corrected since a time you give, such
+// as your last import: the race or dog, the fields that changed, when and why, oldest first.
+//
+// Filters: since, region, track_id, type, field, cursor, limit.
+//
+// Decode into []Correction.
+func (c *Client) Corrections(p Params) (*Envelope, error) {
+	return c.Do("GET", "/corrections", p)
 }
 
 // ---- results ----
@@ -282,7 +315,7 @@ func (c *Client) ResultsYesterday(p Params) (*Envelope, error) {
 //
 // Filters: ids, date_from, date_to, region, track_id, grade, distance_m, dog_id, trainer_id,
 // owner_id, winner_trap, winner_sp_min, winner_sp_max, going, winner_comment, comment_place,
-// cursor, limit, page.
+// is_handicap, include, sort, order, price_at_seconds_before_off, cursor, limit, page.
 //
 // Decode into []Race.
 func (c *Client) Results(p Params) (*Envelope, error) {
@@ -309,6 +342,17 @@ func (c *Client) ResultsBreakdown(p Params) (*Envelope, error) {
 // Decode into []Race.
 func (c *Client) LatestResults(p Params) (*Envelope, error) {
 	return c.Do("GET", "/results/latest", p)
+}
+
+// Leaderboards: trainers, owners or dogs ranked by wins, runs or win rate over any period of up to
+// a year, by country, track, distance or grade.
+//
+// Filters: entity, sort, date_from, date_to, region, track_id, distance_m, grade, min_runs, cursor,
+// limit.
+//
+// Decode into []LeaderboardRow.
+func (c *Client) Leaderboards(p Params) (*Envelope, error) {
+	return c.Do("GET", "/leaderboards", p)
 }
 
 // ---- meetings ----
@@ -364,7 +408,7 @@ func (c *Client) Meeting(meetingID interface{}) (*Envelope, error) {
 // SearchDogs: find greyhounds by name, sire, dam or sex, the entry point for dog IDs used across
 // the form, entries, prices and head-to-head endpoints.
 //
-// Filters: ids, name, sire, dam, sex, cursor, limit.
+// Filters: ids, name, sire, dam, sex, fuzzy, cursor, limit.
 //
 // Decode into []Dog.
 func (c *Client) SearchDogs(p Params) (*Envelope, error) {
@@ -407,7 +451,7 @@ func (c *Client) DogEntries(dogID interface{}) (*Envelope, error) {
 	return c.Do("GET", "/dogs/"+esc(dogID)+"/entries", nil)
 }
 
-// DogPrices: every historical run for a greyhound with its starting price and the Betfair back and
+// DogPrices: every historical run for a greyhound with its starting price and the exchange back and
 // lay prices taken just before the off, factual market data across the dog's whole career.
 //
 // Filters: cursor, limit.
@@ -438,11 +482,20 @@ func (c *Client) DogPace(dogID interface{}) (*Envelope, error) {
 // and trainer, with best and average winning times in each, what tends to happen, rather than what
 // happened. Narrow every split to one track and distance with track_id and distance_m.
 //
-// Filters: track_id, distance_m.
+// Filters: track_id, distance_m, grade, date_from, date_to, group_by, trap, last_n, events.
 //
 // Decode into DogStats. Live Plus plan.
 func (c *Client) DogStats(dogID interface{}, p Params) (*Envelope, error) {
 	return c.Do("GET", "/dogs/"+esc(dogID)+"/stats", p)
+}
+
+// DogIdentity: whether one greyhound is held as two records, such as an Irish and a British one:
+// the ids already joined to this dog, and other records that may be the same dog, with what matches
+// and whether it is confirmed.
+//
+// Decode into DogIdentity.
+func (c *Client) DogIdentity(dogID interface{}) (*Envelope, error) {
+	return c.Do("GET", "/dogs/"+esc(dogID)+"/identity", nil)
 }
 
 // ---- trainers ----
@@ -450,7 +503,7 @@ func (c *Client) DogStats(dogID interface{}, p Params) (*Envelope, error) {
 // SearchTrainers: find greyhound trainers by name and get the trainer IDs used across the profile,
 // runners and results endpoints.
 //
-// Filters: name (needed), cursor, limit.
+// Filters: name (needed), fuzzy, cursor, limit.
 //
 // Decode into []Trainer.
 func (c *Client) SearchTrainers(p Params) (*Envelope, error) {
@@ -489,7 +542,7 @@ func (c *Client) TrainerResults(trainerID interface{}, p Params) (*Envelope, err
 // rolling window, answering how a yard performs AT A GIVEN TRACK, which a flat results list
 // cannot.
 //
-// Filters: months, track_id.
+// Filters: months, track_id, distance_m, grade, date_from, date_to, group_by.
 //
 // Decode into TrainerStats. Live Plus plan.
 func (c *Client) TrainerStats(trainerID interface{}, p Params) (*Envelope, error) {
@@ -576,6 +629,39 @@ func (c *Client) TrackTrapHistory(trackID interface{}, p Params) (*Envelope, err
 	return c.Do("GET", "/tracks/"+esc(trackID)+"/trap-history", p)
 }
 
+// TrackStandardTimes: what a normal winning time and a normal sectional are at a track, for each
+// distance and grade: the middle value and the range that half of them fall in, over any period of
+// up to a year.
+//
+// Filters: distance_m, grade, date_from, date_to, going, cursor, limit.
+//
+// Decode into []StandardTime.
+func (c *Client) TrackStandardTimes(trackID interface{}, p Params) (*Envelope, error) {
+	return c.Do("GET", "/tracks/"+esc(trackID)+"/standard-times", p)
+}
+
+// TrackFastest: the fastest runs over one distance at a track in any period, ranked by run time, by
+// adjusted time or by first sectional, up to 50 of them, each with the dog, going, grade, race and
+// date.
+//
+// Filters: distance_m (needed), date_from, date_to, measure, one_per_dog, race_type, limit.
+//
+// Decode into []FastestRun.
+func (c *Client) TrackFastest(trackID interface{}, p Params) (*Envelope, error) {
+	return c.Do("GET", "/tracks/"+esc(trackID)+"/fastest", p)
+}
+
+// TrackWeatherEffect: what rain, wind and temperature usually do to run times at a track over one
+// distance: the change in seconds for each band of weather, its likely range, and the runs, races
+// and meetings behind it.
+//
+// Filters: distance_m (needed).
+//
+// Decode into WeatherEffect.
+func (c *Client) TrackWeatherEffect(trackID interface{}, p Params) (*Envelope, error) {
+	return c.Do("GET", "/tracks/"+esc(trackID)+"/weather-effect", p)
+}
+
 // ---- breeding ----
 
 // Sires: every sire we hold figures for, searchable by name and sortable by runs, strike rate,
@@ -644,8 +730,8 @@ func (c *Client) Status() (*Envelope, error) {
 	return c.Do("GET", "/status", nil)
 }
 
-// Coverage: every track and day: races carded, run, resulted and abandoned, checked against
-// Betfair's own market list for anything we never received. On every key.
+// Coverage: every track and day: races carded, run, resulted and abandoned, with
+// anything we never received named. On every key.
 //
 // Filters: date, region.
 //
@@ -667,11 +753,23 @@ func (c *Client) Usage() (*Envelope, error) {
 // built, and races by track and distance with the earliest and latest date and how many carry
 // starting prices, exchange prices and sectionals.
 //
-// Filters: region.
+// Filters: region, tracks.
 //
 // Decode into Archive.
 func (c *Client) Archive(p Params) (*Envelope, error) {
 	return c.Do("GET", "/archive", p)
+}
+
+// ArchiveCompleteness: how full each field is at each track in each year: of the dogs that were
+// placed, how many have a sectional, a going, a starting price or any of 15 fields. It also finds
+// the tracks that have every field you need in every year you want to test.
+//
+// Filters: field, year_from, year_to, min_share, every_year, region, track_id, by, distance_m,
+// cursor, limit.
+//
+// Decode into []FieldCompleteness.
+func (c *Client) ArchiveCompleteness(p Params) (*Envelope, error) {
+	return c.Do("GET", "/archive/completeness", p)
 }
 
 // Reference: decode tables for the whole API: race grades, regions and timezones, going
@@ -680,4 +778,28 @@ func (c *Client) Archive(p Params) (*Envelope, error) {
 // Decode into Reference.
 func (c *Client) Reference() (*Envelope, error) {
 	return c.Do("GET", "/reference", nil)
+}
+
+// FAQ: our own answers about keys, plans, limits, errors and the data. Nothing is counted.
+//
+// Filters: q, group, page, per_page.
+//
+// Decode into []FAQAnswer.
+func (c *Client) FAQ(p Params) (*Envelope, error) {
+	return c.Do("GET", "/faq", p)
+}
+
+// FAQAnswer: one answer by its id, such as faq_257. Nothing is counted.
+//
+// Decode into FAQAnswer.
+func (c *Client) FAQAnswer(faqID interface{}) (*Envelope, error) {
+	return c.Do("GET", "/faq/"+esc(faqID), nil)
+}
+
+// first is the filters of a call that took none in an earlier version.
+func first(p []Params) Params {
+	if len(p) == 0 {
+		return nil
+	}
+	return p[0]
 }

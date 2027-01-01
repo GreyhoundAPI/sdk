@@ -13,7 +13,7 @@
  * Documentation: https://greyhoundapi.com/documentation
  */
 
-const VERSION = "2.1.0";
+const VERSION = "2.2.0";
 const DEFAULT_BASE_URL = "https://api.greyhoundapi.com/v1";
 
 /** Thrown for any answer that is not a success, or when nothing answered. */
@@ -64,7 +64,7 @@ export class GreyhoundAPI {
       result: (raceId) => this.request("GET", `/races/${enc(raceId)}/result`),
       status: (raceId) => this.request("GET", `/races/${enc(raceId)}/status`),
       precedents: (raceId, params) => this.request("GET", `/races/${enc(raceId)}/precedents`, { params }),
-      field: (raceId) => this.request("GET", `/races/${enc(raceId)}/field`),
+      field: (raceId, params) => this.request("GET", `/races/${enc(raceId)}/field`, { params }),
       analysis: (raceId) => this.request("GET", `/races/${enc(raceId)}/analysis`),
       pace: (raceId) => this.request("GET", `/races/${enc(raceId)}/pace`),
       conditions: (raceId) => this.request("GET", `/races/${enc(raceId)}/conditions`),
@@ -94,6 +94,7 @@ export class GreyhoundAPI {
       headToHead: (dogId, rivalId) => this.request("GET", `/dogs/${enc(dogId)}/head-to-head/${enc(rivalId)}`),
       pace: (dogId) => this.request("GET", `/dogs/${enc(dogId)}/pace`),
       stats: (dogId, params) => this.request("GET", `/dogs/${enc(dogId)}/stats`, { params }),
+      identity: (dogId) => this.request("GET", `/dogs/${enc(dogId)}/identity`),
     };
     this.results = {
       today: (params) => this.request("GET", "/results/today", { params }),
@@ -101,6 +102,12 @@ export class GreyhoundAPI {
       search: (params) => this.request("GET", "/results", { params }),
       breakdown: (params) => this.request("GET", "/results/breakdown", { params }),
       latest: (params) => this.request("GET", "/results/latest", { params }),
+      leaderboards: (params) => this.request("GET", "/leaderboards", { params }),
+    };
+    this.changes = {
+      list: (params) => this.request("GET", "/changes", { params }),
+      events: (params) => this.request("GET", "/events", { params }),
+      corrections: (params) => this.request("GET", "/corrections", { params }),
     };
     this.meetings = {
       list: (params) => this.request("GET", "/meetings", { params }),
@@ -127,6 +134,9 @@ export class GreyhoundAPI {
       races: (trackId, params) => this.request("GET", `/tracks/${enc(trackId)}/races`, { params }),
       stats: (trackId) => this.request("GET", `/tracks/${enc(trackId)}/stats`),
       trapHistory: (trackId, params) => this.request("GET", `/tracks/${enc(trackId)}/trap-history`, { params }),
+      standardTimes: (trackId, params) => this.request("GET", `/tracks/${enc(trackId)}/standard-times`, { params }),
+      fastest: (trackId, params) => this.request("GET", `/tracks/${enc(trackId)}/fastest`, { params }),
+      weatherEffect: (trackId, params) => this.request("GET", `/tracks/${enc(trackId)}/weather-effect`, { params }),
     };
     this.sires = {
       list: (params) => this.request("GET", "/sires", { params }),
@@ -145,6 +155,9 @@ export class GreyhoundAPI {
   usage() { return this.request("GET", "/usage"); }
   archive(params) { return this.request("GET", "/archive", { params }); }
   reference() { return this.request("GET", "/reference"); }
+  faqAnswer(faqId) { return this.request("GET", `/faq/${enc(faqId)}`); }
+  faq(params) { return this.request("GET", "/faq", { params }); }
+  archiveCompleteness(params) { return this.request("GET", "/archive/completeness", { params }); }
 
   /**
    * Call any path. Resolves to the whole answer, `{ meta, data }`.

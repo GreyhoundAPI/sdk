@@ -2,7 +2,7 @@
 
 The official PHP client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyhound racing data for Great Britain, Ireland and Australia.
 
-- **All 69 endpoints**, one method each, with every filter explained in the method's own comment
+- **All 80 endpoints**, one method each, with every filter explained in the method's own comment
 - **No dependencies**: PHP 7.4 or newer with curl and json, which almost every server has
 - **Works with or without Composer**: it is two files
 - **Looks after itself**: walks through pages, waits out the per-minute limit, and retries a dropped connection
@@ -167,6 +167,7 @@ $gapi = new \GreyhoundApi\Client(getenv('GREYHOUNDAPI_KEY'), ['timeout' => 10, '
 | `results($params = [])` | Search results, by dog, trainer, winning trap and more |  |
 | `resultsBreakdown($params)` | Counts across the archive, by trap, track, going, layoff and more |  |
 | `latestResults($params = [])` | Results in the order they arrived |  |
+| `leaderboards($params)` | Trainers, owners or dogs ranked by wins, runs or win rate |  |
 
 ### Races
 
@@ -188,6 +189,9 @@ $gapi = new \GreyhoundApi\Client(getenv('GREYHOUNDAPI_KEY'), ['timeout' => 10, '
 | `raceMarket($raceId)` | Starting and exchange prices |  |
 | `raceMarketHistory($raceId, $params)` | Prices through the last three minutes |  |
 | `markets($params)` | Current prices for the races about to start |  |
+| `changes($params)` | What changed on any race: withdrawals, traps, start times and results |  |
+| `events($params)` | Every event of the last 30 days, for a server that was down |  |
+| `corrections($params)` | Past races, prices and dog ids that were corrected |  |
 
 ### Weather
 
@@ -220,6 +224,7 @@ $gapi = new \GreyhoundApi\Client(getenv('GREYHOUNDAPI_KEY'), ['timeout' => 10, '
 | `dogHeadToHead($dogId, $rivalId)` | Every time two dogs have met |  |
 | `dogPace($dogId)` | Its early speed, by track and trip | Live Plus |
 | `dogStats($dogId, $params = [])` | Its record, split by trap, track and distance | Live Plus |
+| `dogIdentity($dogId)` | Whether one dog is held as two records |  |
 
 ### Trainers
 
@@ -248,6 +253,9 @@ $gapi = new \GreyhoundApi\Client(getenv('GREYHOUNDAPI_KEY'), ['timeout' => 10, '
 | `trackRaces($trackId, $params = [])` | Races at a track |  |
 | `trackStats($trackId)` | Win rate of each trap, and track records |  |
 | `trackTrapHistory($trackId, $params)` | Whether a trap wins more or less than it did |  |
+| `trackStandardTimes($trackId, $params)` | A normal time and sectional, by distance and grade |  |
+| `trackFastest($trackId, $params)` | The fastest runs over one distance, in any period |  |
+| `trackWeatherEffect($trackId, $params)` | What rain, wind and temperature do to times |  |
 
 ### Breeding
 
@@ -278,7 +286,10 @@ $gapi = new \GreyhoundApi\Client(getenv('GREYHOUNDAPI_KEY'), ['timeout' => 10, '
 | `coverage($params = [])` | What was raced and what is held, day by day |  |
 | `usage()` | What your key has used |  |
 | `archive($params = [])` | What the archive holds, by track and distance |  |
+| `archiveCompleteness($params)` | How full each field is, by track and year | Every key |
 | `reference()` | Codes and what they mean |  |
+| `faq($params)` | Answers about keys, plans, limits, errors and the data | Every key |
+| `faqAnswer($faqId)` | One answer by its id | Every key |
 
 For anything newer than this version, call the path yourself: `$gapi->get('/races', ['region' => 'GB'])`.
 

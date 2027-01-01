@@ -2,7 +2,7 @@
 
 The official Python client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyhound racing data for Great Britain, Australia and Ireland.
 
-- **All 69 endpoints**, one method each, with every filter as a named argument
+- **All 80 endpoints**, one method each, with every filter as a named argument
 - **Typed**: your editor knows every field of every answer, and a misspelt filter is caught before you run it
 - **No dependencies**: standard library only, Python 3.9 or newer
 - **Looks after itself**: walks through pages for you, waits out the per-minute limit, and retries a dropped connection
@@ -174,6 +174,7 @@ GreyhoundAPI(api_key=key, timeout=30, max_retries=2, max_wait=60)   # max_retrie
 | `results(...)` | Search results, by dog, trainer, winning trap and more |  |
 | `results_breakdown(by, ...)` | Counts across the archive, by trap, track, going, layoff and more |  |
 | `latest_results(...)` | Results in the order they arrived |  |
+| `leaderboards(...)` | Trainers, owners or dogs ranked by wins, runs or win rate |  |
 
 ### Races
 
@@ -195,6 +196,9 @@ GreyhoundAPI(api_key=key, timeout=30, max_retries=2, max_wait=60)   # max_retrie
 | `race_market(race_id)` | Starting and exchange prices |  |
 | `race_market_history(race_id, ...)` | Prices through the last three minutes |  |
 | `markets(...)` | Current prices for the races about to start |  |
+| `changes(...)` | What changed on any race: withdrawals, traps, start times and results |  |
+| `events(...)` | Every event of the last 30 days, for a server that was down |  |
+| `corrections(...)` | Past races, prices and dog ids that were corrected |  |
 
 ### Weather
 
@@ -227,6 +231,7 @@ GreyhoundAPI(api_key=key, timeout=30, max_retries=2, max_wait=60)   # max_retrie
 | `dog_head_to_head(dog_id, rival_id)` | Every time two dogs have met |  |
 | `dog_pace(dog_id)` | Its early speed, by track and trip | Live Plus |
 | `dog_stats(dog_id, ...)` | Its record, split by trap, track and distance | Live Plus |
+| `dog_identity(dog_id)` | Whether one dog is held as two records |  |
 
 ### Trainers
 
@@ -255,6 +260,9 @@ GreyhoundAPI(api_key=key, timeout=30, max_retries=2, max_wait=60)   # max_retrie
 | `track_races(track_id, ...)` | Races at a track |  |
 | `track_stats(track_id)` | Win rate of each trap, and track records |  |
 | `track_trap_history(track_id, distance_m)` | Whether a trap wins more or less than it did |  |
+| `track_standard_times(track_id, ...)` | A normal time and sectional, by distance and grade |  |
+| `track_fastest(track_id, distance_m, ...)` | The fastest runs over one distance, in any period |  |
+| `track_weather_effect(track_id, distance_m)` | What rain, wind and temperature do to times |  |
 
 ### Breeding
 
@@ -285,7 +293,10 @@ GreyhoundAPI(api_key=key, timeout=30, max_retries=2, max_wait=60)   # max_retrie
 | `coverage(...)` | What was raced and what is held, day by day |  |
 | `usage()` | What your key has used |  |
 | `archive(...)` | What the archive holds, by track and distance |  |
+| `archive_completeness(...)` | How full each field is, by track and year | Every key |
 | `reference()` | Codes and what they mean |  |
+| `faq(...)` | Answers about keys, plans, limits, errors and the data | Every key |
+| `faq_answer(faq_id)` | One answer by its id | Every key |
 
 For anything newer than this version, call the path yourself: `gapi.get("/races", {"region": "GB"})`.
 

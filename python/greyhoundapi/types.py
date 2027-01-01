@@ -136,6 +136,7 @@ class ResultRunner(TypedDict, total=False):
     weight_kg: Optional[float]
     weight: Optional[Weight]
     betfair: Optional[Betfair]
+    price_at: Optional[PriceAt]
 
 
 class Received(TypedDict, total=False):
@@ -153,6 +154,7 @@ class RaceResult(TypedDict, total=False):
     received: Optional[Received]
     weather: Optional[Weather]
     weather_absent: Optional[str]
+    all_runners: Optional[List[DeclaredRunner]]
 
 
 class Race(TypedDict, total=False):
@@ -877,6 +879,8 @@ class Dog(TypedDict, total=False):
     sire: Optional[str]
     dam: Optional[str]
     career: Optional[Career]
+    match_type: Optional[str]
+    match_score: Optional[float]
 
 
 class DogRun(TypedDict, total=False):
@@ -1088,6 +1092,12 @@ class ByTrainer(TypedDict, total=False):
 class DogStatsFilter(TypedDict, total=False):
     track_id: Optional[int]
     distance_m: Optional[int]
+    grade: Optional[str]
+    trap: Optional[int]
+    last_n: Optional[int]
+    date_from: Optional[str]
+    date_to: Optional[str]
+    group_by: Optional[str]
 
 
 class Missing(TypedDict, total=False):
@@ -1115,6 +1125,10 @@ class DogStats(TypedDict, total=False):
     calculated_at: Optional[str]
     calculated_from: Optional[str]
     missing: Optional[Missing]
+    by_period: Optional[List[StatsPeriod]]
+    by_light: Optional[Any]
+    by_rain: Optional[Any]
+    by_comment: Optional[Any]
 
 
 class TrainerFiguresByTrack(TypedDict, total=False):
@@ -1136,6 +1150,8 @@ class Trainer(TypedDict, total=False):
     slug: Optional[str]
     regions: Optional[List[str]]
     stats: Optional[TrainerFigures]
+    match_type: Optional[str]
+    match_score: Optional[float]
 
 
 class TrainerEntry(TypedDict, total=False):
@@ -1191,6 +1207,8 @@ class TrainerStats(TypedDict, total=False):
     calculated_at: Optional[str]
     calculated_from: Optional[str]
     missing: Optional[Missing]
+    by_period: Optional[List[StatsPeriod]]
+    filter: Optional[DogStatsFilter]
 
 
 class OwnerDog(TypedDict, total=False):
@@ -1603,6 +1621,8 @@ class Archive(TypedDict, total=False):
     entities: Optional[List[Entitie]]
     totals: Optional[Total]
     tracks: Optional[List[ArchiveTrack]]
+    fields: Optional[List[ArchiveField]]
+    race_counts: Optional[Any]
 
 
 class ReferenceRegion(TypedDict, total=False):
@@ -1845,6 +1865,246 @@ class TrapHistory(TypedDict, total=False):
     months: Optional[List[TrapHistoryMonth]]
 
 
+class AnyChange(TypedDict, total=False):
+    at: Optional[str]
+    type: Optional[str]
+    race_id: Optional[int]
+    track: Optional[TrackRef]
+    race_number: Optional[int]
+    scheduled_start: Optional[str]
+    trap: Optional[int]
+    previous_trap: Optional[int]
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+    replaced_by: Optional[DogName]
+    replaces: Optional[DogName]
+    result_status: Optional[str]
+    previous_result_status: Optional[str]
+    changed_fields: Optional[List[str]]
+    positions: Optional[List[ChangedPosition]]
+
+
+class EventRunner(TypedDict, total=False):
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+    trap: Optional[int]
+    runner_status: Optional[str]
+    trainer_id: Optional[int]
+
+
+class Event(TypedDict, total=False):
+    event_id: Optional[str]
+    event: Optional[str]
+    channel: Optional[str]
+    race_id: Optional[int]
+    track: Optional[str]
+    status: Optional[str]
+    previous_status: Optional[str]
+    scheduled_start: Optional[str]
+    ts: Optional[str]
+    results_delay_s: Optional[int]
+    result_status: Optional[str]
+    previous_result_status: Optional[str]
+    changed_fields: Optional[List[str]]
+    positions: Optional[List[ChangedPosition]]
+    field_size: Optional[int]
+    new: Optional[bool]
+    runners: Optional[List[EventRunner]]
+
+
+class Correction(TypedDict, total=False):
+    corrected_at: Optional[str]
+    type: Optional[str]
+    race_id: Optional[int]
+    race_date: Optional[str]
+    region: Optional[str]
+    track_id: Optional[int]
+    dog_id: Optional[int]
+    old_dog_id: Optional[int]
+    new_dog_id: Optional[int]
+    kept_race_id: Optional[int]
+    changed_fields: Optional[List[str]]
+    reason: Optional[str]
+
+
+class LeaderboardRow(TypedDict, total=False):
+    rank: Optional[int]
+    trainer_id: Optional[int]
+    owner_id: Optional[int]
+    dog_id: Optional[int]
+    name: Optional[str]
+    runs: Optional[int]
+    wins: Optional[int]
+    places: Optional[int]
+    win_rate: Optional[float]
+
+
+class DogMatch(TypedDict, total=False):
+    dog_id: Optional[int]
+    name: Optional[str]
+    born: Optional[str]
+    sex: Optional[str]
+    sire: Optional[str]
+    dam: Optional[str]
+    regions: Optional[List[str]]
+    first_run: Optional[str]
+    last_run: Optional[str]
+    matched_on: Optional[List[str]]
+    confirmed: Optional[bool]
+
+
+class DogIdentity(TypedDict, total=False):
+    dog_id: Optional[int]
+    name: Optional[str]
+    born: Optional[str]
+    sex: Optional[str]
+    sire: Optional[str]
+    dam: Optional[str]
+    regions: Optional[List[str]]
+    first_run: Optional[str]
+    last_run: Optional[str]
+    joined_dog_ids: Optional[List[int]]
+    possible_matches: Optional[List[DogMatch]]
+
+
+class StandardTime(TypedDict, total=False):
+    distance_m: Optional[int]
+    grade: Optional[str]
+    race_type: Optional[str]
+    races: Optional[int]
+    races_with_time: Optional[int]
+    median_winning_time_s: Optional[float]
+    lower_quartile_s: Optional[float]
+    upper_quartile_s: Optional[float]
+    median_sectional_s: Optional[float]
+    sectional_lower_quartile_s: Optional[float]
+    sectional_upper_quartile_s: Optional[float]
+    runners: Optional[int]
+    runners_with_sectional: Optional[int]
+    sectional_coverage_pct: Optional[float]
+
+
+class FastestRun(TypedDict, total=False):
+    rank: Optional[int]
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+    run_time_s: Optional[float]
+    adjusted_time_s: Optional[float]
+    sectional_s: Optional[float]
+    going: Optional[str]
+    grade: Optional[str]
+    race_id: Optional[int]
+    date: Optional[str]
+
+
+class WeatherBand(TypedDict, total=False):
+    band: Optional[str]
+    change_s: Optional[float]
+    low_s: Optional[float]
+    high_s: Optional[float]
+    clear: Optional[bool]
+    runs: Optional[int]
+    races: Optional[int]
+    meetings: Optional[int]
+
+
+WeatherEffect = TypedDict(
+    "WeatherEffect",
+    {
+        "track_id": Optional[int],
+        "name": Optional[str],
+        "region": Optional[str],
+        "distance_m": Optional[int],
+        "verdict": Optional[str],
+        "answer": Optional[str],
+        "from": Optional[str],
+        "to": Optional[str],
+        "runs": Optional[int],
+        "races": Optional[int],
+        "meetings": Optional[int],
+        "rain": Optional[List[WeatherBand]],
+        "wind": Optional[List[WeatherBand]],
+        "temperature": Optional[List[WeatherBand]],
+        "tested": Optional[Any],
+        "note": Optional[str],
+    },
+    total=False,
+)
+
+
+class WhyEmpty(TypedDict, total=False):
+    code: Optional[str]
+    text: Optional[str]
+
+
+class FieldCompleteness(TypedDict, total=False):
+    region: Optional[str]
+    track_id: Optional[int]
+    track_name: Optional[str]
+    distance_m: Optional[int]
+    year: Optional[int]
+    field: Optional[str]
+    races: Optional[int]
+    placed_runners: Optional[int]
+    runners_with_value: Optional[int]
+    share_filled: Optional[float]
+    years: Optional[Any]
+    lowest_share: Optional[float]
+    lowest_year: Optional[int]
+    why_empty: Optional[WhyEmpty]
+    counted_utc: Optional[str]
+
+
+class FAQAnswer(TypedDict, total=False):
+    id: Optional[str]
+    group: Optional[str]
+    question: Optional[str]
+    answer: Optional[str]
+    url: Optional[str]
+    updated_at: Optional[str]
+
+
+class PriceAt(TypedDict, total=False):
+    back_price: Optional[float]
+    lay_price: Optional[float]
+    read_at: Optional[str]
+    seconds_before_off: Optional[float]
+
+
+class DeclaredRunner(TypedDict, total=False):
+    dog_id: Optional[int]
+    dog_name: Optional[str]
+    trap: Optional[int]
+    rug: Optional[int]
+    runner_status: Optional[str]
+    position: Optional[int]
+    btn: Optional[Margin]
+    run_time_s: Optional[float]
+    adjusted_time_s: Optional[float]
+    sectional_s: Optional[float]
+    sp: Optional[StartingPrice]
+    weight_kg: Optional[float]
+    trainer: Optional[TrainerRef]
+    price_at: Optional[PriceAt]
+
+
+class StatsPeriod(TypedDict, total=False):
+    period: Optional[str]
+    runs: Optional[int]
+    wins: Optional[int]
+    places: Optional[int]
+    win_rate: Optional[float]
+    first_run: Optional[str]
+    last_run: Optional[str]
+
+
+class ArchiveField(TypedDict, total=False):
+    region: Optional[str]
+    field: Optional[str]
+    first_date: Optional[str]
+    mostly_from: Optional[int]
+
+
 class RaceListResponse(TypedDict):
     meta: Meta
     data: List[Race]
@@ -1958,6 +2218,61 @@ class CurrentMarketListResponse(TypedDict):
 class TrapHistoryResponse(TypedDict):
     meta: Meta
     data: TrapHistory
+
+
+class AnyChangeListResponse(TypedDict):
+    meta: Meta
+    data: List[AnyChange]
+
+
+class EventListResponse(TypedDict):
+    meta: Meta
+    data: List[Event]
+
+
+class CorrectionListResponse(TypedDict):
+    meta: Meta
+    data: List[Correction]
+
+
+class LeaderboardRowListResponse(TypedDict):
+    meta: Meta
+    data: List[LeaderboardRow]
+
+
+class DogIdentityResponse(TypedDict):
+    meta: Meta
+    data: DogIdentity
+
+
+class StandardTimeListResponse(TypedDict):
+    meta: Meta
+    data: List[StandardTime]
+
+
+class FastestRunListResponse(TypedDict):
+    meta: Meta
+    data: List[FastestRun]
+
+
+class WeatherEffectResponse(TypedDict):
+    meta: Meta
+    data: WeatherEffect
+
+
+class FieldCompletenessListResponse(TypedDict):
+    meta: Meta
+    data: List[FieldCompleteness]
+
+
+class FAQAnswerListResponse(TypedDict):
+    meta: Meta
+    data: List[FAQAnswer]
+
+
+class FAQAnswerResponse(TypedDict):
+    meta: Meta
+    data: FAQAnswer
 
 
 class BreakdownRowListResponse(TypedDict):
@@ -2316,6 +2631,24 @@ __all__ = [
     "TrapHistoryMonthTrap",
     "TrapHistoryMonth",
     "TrapHistory",
+    "AnyChange",
+    "EventRunner",
+    "Event",
+    "Correction",
+    "LeaderboardRow",
+    "DogMatch",
+    "DogIdentity",
+    "StandardTime",
+    "FastestRun",
+    "WeatherBand",
+    "WeatherEffect",
+    "WhyEmpty",
+    "FieldCompleteness",
+    "FAQAnswer",
+    "PriceAt",
+    "DeclaredRunner",
+    "StatsPeriod",
+    "ArchiveField",
     "RaceListResponse",
     "RaceResponse",
     "RunnerListResponse",
@@ -2339,6 +2672,17 @@ __all__ = [
     "RaceMarketHistoryResponse",
     "CurrentMarketListResponse",
     "TrapHistoryResponse",
+    "AnyChangeListResponse",
+    "EventListResponse",
+    "CorrectionListResponse",
+    "LeaderboardRowListResponse",
+    "DogIdentityResponse",
+    "StandardTimeListResponse",
+    "FastestRunListResponse",
+    "WeatherEffectResponse",
+    "FieldCompletenessListResponse",
+    "FAQAnswerListResponse",
+    "FAQAnswerResponse",
     "BreakdownRowListResponse",
     "MeetingListResponse",
     "CalendarDayListResponse",

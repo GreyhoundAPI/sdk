@@ -2,7 +2,7 @@
 
 The official client for the **[GreyhoundAPI](https://greyhoundapi.com)**: greyhound racing data for Great Britain, Ireland and Australia.
 
-- **All 69 endpoints**, grouped the way you would look for them: `races`, `dogs`, `tracks`
+- **All 80 endpoints**, grouped the way you would look for them: `races`, `dogs`, `tracks`
 - **Full TypeScript types** for every filter and every field of every answer
 - **No dependencies and no build step**: Node 18 or newer, or a modern browser
 - **Looks after itself**: walks through pages, waits out the per-minute limit, and retries a dropped connection
@@ -176,6 +176,7 @@ new GreyhoundAPI({ apiKey, timeout: 30000, maxRetries: 2, maxWait: 60000 }); // 
 | `results.search(params?)` | Search results, by dog, trainer, winning trap and more |  |
 | `results.breakdown(params)` | Counts across the archive, by trap, track, going, layoff and more |  |
 | `results.latest(params?)` | Results in the order they arrived |  |
+| `results.leaderboards(params)` | Trainers, owners or dogs ranked by wins, runs or win rate |  |
 
 ### Races
 
@@ -197,6 +198,9 @@ new GreyhoundAPI({ apiKey, timeout: 30000, maxRetries: 2, maxWait: 60000 }); // 
 | `races.market(raceId)` | Starting and exchange prices |  |
 | `races.marketHistory(raceId, params)` | Prices through the last three minutes |  |
 | `races.markets(params)` | Current prices for the races about to start |  |
+| `changes.list(params)` | What changed on any race: withdrawals, traps, start times and results |  |
+| `changes.events(params)` | Every event of the last 30 days, for a server that was down |  |
+| `changes.corrections(params)` | Past races, prices and dog ids that were corrected |  |
 
 ### Weather
 
@@ -229,6 +233,7 @@ new GreyhoundAPI({ apiKey, timeout: 30000, maxRetries: 2, maxWait: 60000 }); // 
 | `dogs.headToHead(dogId, rivalId)` | Every time two dogs have met |  |
 | `dogs.pace(dogId)` | Its early speed, by track and trip | Live Plus |
 | `dogs.stats(dogId, params?)` | Its record, split by trap, track and distance | Live Plus |
+| `dogs.identity(dogId)` | Whether one dog is held as two records |  |
 
 ### Trainers
 
@@ -257,6 +262,9 @@ new GreyhoundAPI({ apiKey, timeout: 30000, maxRetries: 2, maxWait: 60000 }); // 
 | `tracks.races(trackId, params?)` | Races at a track |  |
 | `tracks.stats(trackId)` | Win rate of each trap, and track records |  |
 | `tracks.trapHistory(trackId, params)` | Whether a trap wins more or less than it did |  |
+| `tracks.standardTimes(trackId, params)` | A normal time and sectional, by distance and grade |  |
+| `tracks.fastest(trackId, params)` | The fastest runs over one distance, in any period |  |
+| `tracks.weatherEffect(trackId, params)` | What rain, wind and temperature do to times |  |
 
 ### Breeding
 
@@ -287,7 +295,10 @@ new GreyhoundAPI({ apiKey, timeout: 30000, maxRetries: 2, maxWait: 60000 }); // 
 | `coverage(params?)` | What was raced and what is held, day by day |  |
 | `usage()` | What your key has used |  |
 | `archive(params?)` | What the archive holds, by track and distance |  |
+| `archiveCompleteness(params)` | How full each field is, by track and year | Every key |
 | `reference()` | Codes and what they mean |  |
+| `faq(params)` | Answers about keys, plans, limits, errors and the data | Every key |
+| `faqAnswer(faqId)` | One answer by its id | Every key |
 
 For anything newer than this version, call the path yourself: `gapi.request("GET", "/races", { params: { region: "GB" } })`.
 

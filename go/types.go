@@ -146,6 +146,7 @@ type ResultRunner struct {
 	WeightKG          *float64       `json:"weight_kg"`
 	Weight            *Weight        `json:"weight"`
 	Betfair           *Betfair       `json:"betfair"`
+	PriceAt           *PriceAt       `json:"price_at"`
 }
 
 // Received is part of an answer.
@@ -156,15 +157,16 @@ type Received struct {
 
 // RaceResult is part of an answer.
 type RaceResult struct {
-	ResultStatus     *string        `json:"result_status"`
-	Positions        []ResultRunner `json:"positions"`
-	ForecastDividend *string        `json:"forecast_dividend"`
-	TricastDividend  *string        `json:"tricast_dividend"`
-	PrizeMoney       *string        `json:"prize_money"`
-	Off              *Off           `json:"off"`
-	Received         *Received      `json:"received"`
-	Weather          *Weather       `json:"weather"`
-	WeatherAbsent    *string        `json:"weather_absent"`
+	ResultStatus     *string          `json:"result_status"`
+	Positions        []ResultRunner   `json:"positions"`
+	ForecastDividend *string          `json:"forecast_dividend"`
+	TricastDividend  *string          `json:"tricast_dividend"`
+	PrizeMoney       *string          `json:"prize_money"`
+	Off              *Off             `json:"off"`
+	Received         *Received        `json:"received"`
+	Weather          *Weather         `json:"weather"`
+	WeatherAbsent    *string          `json:"weather_absent"`
+	AllRunners       []DeclaredRunner `json:"all_runners"`
 }
 
 // Race is part of an answer.
@@ -958,16 +960,18 @@ type Career struct {
 
 // Dog is part of an answer.
 type Dog struct {
-	DogID     *int64  `json:"dog_id"`
-	Name      *string `json:"name"`
-	Born      *string `json:"born"`
-	AgeMonths *int64  `json:"age_months"`
-	Sex       *string `json:"sex"`
-	Colour    *string `json:"colour"`
-	Season    *string `json:"season"`
-	Sire      *string `json:"sire"`
-	Dam       *string `json:"dam"`
-	Career    *Career `json:"career"`
+	DogID      *int64   `json:"dog_id"`
+	Name       *string  `json:"name"`
+	Born       *string  `json:"born"`
+	AgeMonths  *int64   `json:"age_months"`
+	Sex        *string  `json:"sex"`
+	Colour     *string  `json:"colour"`
+	Season     *string  `json:"season"`
+	Sire       *string  `json:"sire"`
+	Dam        *string  `json:"dam"`
+	Career     *Career  `json:"career"`
+	MatchType  *string  `json:"match_type"`
+	MatchScore *float64 `json:"match_score"`
 }
 
 // DogRun is part of an answer.
@@ -1199,8 +1203,14 @@ type ByTrainer struct {
 
 // DogStatsFilter is part of an answer.
 type DogStatsFilter struct {
-	TrackID   *int64 `json:"track_id"`
-	DistanceM *int64 `json:"distance_m"`
+	TrackID   *int64  `json:"track_id"`
+	DistanceM *int64  `json:"distance_m"`
+	Grade     *string `json:"grade"`
+	Trap      *int64  `json:"trap"`
+	LastN     *int64  `json:"last_n"`
+	DateFrom  *string `json:"date_from"`
+	DateTo    *string `json:"date_to"`
+	GroupBy   *string `json:"group_by"`
 }
 
 // Missing is part of an answer.
@@ -1230,6 +1240,10 @@ type DogStats struct {
 	CalculatedAt   *string           `json:"calculated_at"`
 	CalculatedFrom *string           `json:"calculated_from"`
 	Missing        *Missing          `json:"missing"`
+	ByPeriod       []StatsPeriod     `json:"by_period"`
+	ByLight        interface{}       `json:"by_light"`
+	ByRain         interface{}       `json:"by_rain"`
+	ByComment      interface{}       `json:"by_comment"`
 }
 
 // TrainerFiguresByTrack is part of an answer.
@@ -1249,11 +1263,13 @@ type TrainerFigures struct {
 
 // Trainer is part of an answer.
 type Trainer struct {
-	TrainerID *int64          `json:"trainer_id"`
-	Name      *string         `json:"name"`
-	Slug      *string         `json:"slug"`
-	Regions   []string        `json:"regions"`
-	Stats     *TrainerFigures `json:"stats"`
+	TrainerID  *int64          `json:"trainer_id"`
+	Name       *string         `json:"name"`
+	Slug       *string         `json:"slug"`
+	Regions    []string        `json:"regions"`
+	Stats      *TrainerFigures `json:"stats"`
+	MatchType  *string         `json:"match_type"`
+	MatchScore *float64        `json:"match_score"`
 }
 
 // TrainerEntry is part of an answer.
@@ -1313,6 +1329,8 @@ type TrainerStats struct {
 	CalculatedAt   *string               `json:"calculated_at"`
 	CalculatedFrom *string               `json:"calculated_from"`
 	Missing        *Missing              `json:"missing"`
+	ByPeriod       []StatsPeriod         `json:"by_period"`
+	Filter         *DogStatsFilter       `json:"filter"`
 }
 
 // OwnerDog is part of an answer.
@@ -1766,6 +1784,8 @@ type Archive struct {
 	Entities    []Entitie      `json:"entities"`
 	Totals      *Total         `json:"totals"`
 	Tracks      []ArchiveTrack `json:"tracks"`
+	Fields      []ArchiveField `json:"fields"`
+	RaceCounts  interface{}    `json:"race_counts"`
 }
 
 // ReferenceRegion is part of an answer.
@@ -1971,4 +1991,257 @@ type TrapHistory struct {
 	Before    *TrapHistoryPeriod `json:"before"`
 	Traps     []TrapHistoryTrap  `json:"traps"`
 	Months    []TrapHistoryMonth `json:"months"`
+}
+
+// AnyChange is part of an answer.
+type AnyChange struct {
+	At                   *string           `json:"at"`
+	Type                 *string           `json:"type"`
+	RaceID               *int64            `json:"race_id"`
+	Track                *TrackRef         `json:"track"`
+	RaceNumber           *int64            `json:"race_number"`
+	ScheduledStart       *string           `json:"scheduled_start"`
+	Trap                 *int64            `json:"trap"`
+	PreviousTrap         *int64            `json:"previous_trap"`
+	DogID                *int64            `json:"dog_id"`
+	DogName              *string           `json:"dog_name"`
+	ReplacedBy           *DogName          `json:"replaced_by"`
+	Replaces             *DogName          `json:"replaces"`
+	ResultStatus         *string           `json:"result_status"`
+	PreviousResultStatus *string           `json:"previous_result_status"`
+	ChangedFields        []string          `json:"changed_fields"`
+	Positions            []ChangedPosition `json:"positions"`
+}
+
+// EventRunner is part of an answer.
+type EventRunner struct {
+	DogID        *int64  `json:"dog_id"`
+	DogName      *string `json:"dog_name"`
+	Trap         *int64  `json:"trap"`
+	RunnerStatus *string `json:"runner_status"`
+	TrainerID    *int64  `json:"trainer_id"`
+}
+
+// Event is part of an answer.
+type Event struct {
+	EventID              *string           `json:"event_id"`
+	Event                *string           `json:"event"`
+	Channel              *string           `json:"channel"`
+	RaceID               *int64            `json:"race_id"`
+	Track                *string           `json:"track"`
+	Status               *string           `json:"status"`
+	PreviousStatus       *string           `json:"previous_status"`
+	ScheduledStart       *string           `json:"scheduled_start"`
+	Ts                   *string           `json:"ts"`
+	ResultsDelayS        *int64            `json:"results_delay_s"`
+	ResultStatus         *string           `json:"result_status"`
+	PreviousResultStatus *string           `json:"previous_result_status"`
+	ChangedFields        []string          `json:"changed_fields"`
+	Positions            []ChangedPosition `json:"positions"`
+	FieldSize            *int64            `json:"field_size"`
+	New                  *bool             `json:"new"`
+	Runners              []EventRunner     `json:"runners"`
+}
+
+// Correction is part of an answer.
+type Correction struct {
+	CorrectedAt   *string  `json:"corrected_at"`
+	Type          *string  `json:"type"`
+	RaceID        *int64   `json:"race_id"`
+	RaceDate      *string  `json:"race_date"`
+	Region        *string  `json:"region"`
+	TrackID       *int64   `json:"track_id"`
+	DogID         *int64   `json:"dog_id"`
+	OldDogID      *int64   `json:"old_dog_id"`
+	NewDogID      *int64   `json:"new_dog_id"`
+	KeptRaceID    *int64   `json:"kept_race_id"`
+	ChangedFields []string `json:"changed_fields"`
+	Reason        *string  `json:"reason"`
+}
+
+// LeaderboardRow is part of an answer.
+type LeaderboardRow struct {
+	Rank      *int64   `json:"rank"`
+	TrainerID *int64   `json:"trainer_id"`
+	OwnerID   *int64   `json:"owner_id"`
+	DogID     *int64   `json:"dog_id"`
+	Name      *string  `json:"name"`
+	Runs      *int64   `json:"runs"`
+	Wins      *int64   `json:"wins"`
+	Places    *int64   `json:"places"`
+	WinRate   *float64 `json:"win_rate"`
+}
+
+// DogMatch is part of an answer.
+type DogMatch struct {
+	DogID     *int64   `json:"dog_id"`
+	Name      *string  `json:"name"`
+	Born      *string  `json:"born"`
+	Sex       *string  `json:"sex"`
+	Sire      *string  `json:"sire"`
+	Dam       *string  `json:"dam"`
+	Regions   []string `json:"regions"`
+	FirstRun  *string  `json:"first_run"`
+	LastRun   *string  `json:"last_run"`
+	MatchedOn []string `json:"matched_on"`
+	Confirmed *bool    `json:"confirmed"`
+}
+
+// DogIdentity is part of an answer.
+type DogIdentity struct {
+	DogID           *int64     `json:"dog_id"`
+	Name            *string    `json:"name"`
+	Born            *string    `json:"born"`
+	Sex             *string    `json:"sex"`
+	Sire            *string    `json:"sire"`
+	Dam             *string    `json:"dam"`
+	Regions         []string   `json:"regions"`
+	FirstRun        *string    `json:"first_run"`
+	LastRun         *string    `json:"last_run"`
+	JoinedDogIds    []int64    `json:"joined_dog_ids"`
+	PossibleMatches []DogMatch `json:"possible_matches"`
+}
+
+// StandardTime is part of an answer.
+type StandardTime struct {
+	DistanceM               *int64   `json:"distance_m"`
+	Grade                   *string  `json:"grade"`
+	RaceType                *string  `json:"race_type"`
+	Races                   *int64   `json:"races"`
+	RacesWithTime           *int64   `json:"races_with_time"`
+	MedianWinningTimeS      *float64 `json:"median_winning_time_s"`
+	LowerQuartileS          *float64 `json:"lower_quartile_s"`
+	UpperQuartileS          *float64 `json:"upper_quartile_s"`
+	MedianSectionalS        *float64 `json:"median_sectional_s"`
+	SectionalLowerQuartileS *float64 `json:"sectional_lower_quartile_s"`
+	SectionalUpperQuartileS *float64 `json:"sectional_upper_quartile_s"`
+	Runners                 *int64   `json:"runners"`
+	RunnersWithSectional    *int64   `json:"runners_with_sectional"`
+	SectionalCoveragePct    *float64 `json:"sectional_coverage_pct"`
+}
+
+// FastestRun is part of an answer.
+type FastestRun struct {
+	Rank          *int64   `json:"rank"`
+	DogID         *int64   `json:"dog_id"`
+	DogName       *string  `json:"dog_name"`
+	RunTimeS      *float64 `json:"run_time_s"`
+	AdjustedTimeS *float64 `json:"adjusted_time_s"`
+	SectionalS    *float64 `json:"sectional_s"`
+	Going         *string  `json:"going"`
+	Grade         *string  `json:"grade"`
+	RaceID        *int64   `json:"race_id"`
+	Date          *string  `json:"date"`
+}
+
+// WeatherBand is part of an answer.
+type WeatherBand struct {
+	Band     *string  `json:"band"`
+	ChangeS  *float64 `json:"change_s"`
+	LowS     *float64 `json:"low_s"`
+	HighS    *float64 `json:"high_s"`
+	Clear    *bool    `json:"clear"`
+	Runs     *int64   `json:"runs"`
+	Races    *int64   `json:"races"`
+	Meetings *int64   `json:"meetings"`
+}
+
+// WeatherEffect is part of an answer.
+type WeatherEffect struct {
+	TrackID     *int64        `json:"track_id"`
+	Name        *string       `json:"name"`
+	Region      *string       `json:"region"`
+	DistanceM   *int64        `json:"distance_m"`
+	Verdict     *string       `json:"verdict"`
+	Answer      *string       `json:"answer"`
+	From        *string       `json:"from"`
+	To          *string       `json:"to"`
+	Runs        *int64        `json:"runs"`
+	Races       *int64        `json:"races"`
+	Meetings    *int64        `json:"meetings"`
+	Rain        []WeatherBand `json:"rain"`
+	Wind        []WeatherBand `json:"wind"`
+	Temperature []WeatherBand `json:"temperature"`
+	Tested      interface{}   `json:"tested"`
+	Note        *string       `json:"note"`
+}
+
+// WhyEmpty is part of an answer.
+type WhyEmpty struct {
+	Code *string `json:"code"`
+	Text *string `json:"text"`
+}
+
+// FieldCompleteness is part of an answer.
+type FieldCompleteness struct {
+	Region           *string     `json:"region"`
+	TrackID          *int64      `json:"track_id"`
+	TrackName        *string     `json:"track_name"`
+	DistanceM        *int64      `json:"distance_m"`
+	Year             *int64      `json:"year"`
+	Field            *string     `json:"field"`
+	Races            *int64      `json:"races"`
+	PlacedRunners    *int64      `json:"placed_runners"`
+	RunnersWithValue *int64      `json:"runners_with_value"`
+	ShareFilled      *float64    `json:"share_filled"`
+	Years            interface{} `json:"years"`
+	LowestShare      *float64    `json:"lowest_share"`
+	LowestYear       *int64      `json:"lowest_year"`
+	WhyEmpty         *WhyEmpty   `json:"why_empty"`
+	CountedUtc       *string     `json:"counted_utc"`
+}
+
+// FAQAnswer is part of an answer.
+type FAQAnswer struct {
+	ID        *string `json:"id"`
+	Group     *string `json:"group"`
+	Question  *string `json:"question"`
+	Answer    *string `json:"answer"`
+	Url       *string `json:"url"`
+	UpdatedAt *string `json:"updated_at"`
+}
+
+// PriceAt is part of an answer.
+type PriceAt struct {
+	BackPrice        *float64 `json:"back_price"`
+	LayPrice         *float64 `json:"lay_price"`
+	ReadAt           *string  `json:"read_at"`
+	SecondsBeforeOff *float64 `json:"seconds_before_off"`
+}
+
+// DeclaredRunner is part of an answer.
+type DeclaredRunner struct {
+	DogID         *int64         `json:"dog_id"`
+	DogName       *string        `json:"dog_name"`
+	Trap          *int64         `json:"trap"`
+	Rug           *int64         `json:"rug"`
+	RunnerStatus  *string        `json:"runner_status"`
+	Position      *int64         `json:"position"`
+	Btn           *Margin        `json:"btn"`
+	RunTimeS      *float64       `json:"run_time_s"`
+	AdjustedTimeS *float64       `json:"adjusted_time_s"`
+	SectionalS    *float64       `json:"sectional_s"`
+	SP            *StartingPrice `json:"sp"`
+	WeightKg      *float64       `json:"weight_kg"`
+	Trainer       *TrainerRef    `json:"trainer"`
+	PriceAt       *PriceAt       `json:"price_at"`
+}
+
+// StatsPeriod is part of an answer.
+type StatsPeriod struct {
+	Period   *string  `json:"period"`
+	Runs     *int64   `json:"runs"`
+	Wins     *int64   `json:"wins"`
+	Places   *int64   `json:"places"`
+	WinRate  *float64 `json:"win_rate"`
+	FirstRun *string  `json:"first_run"`
+	LastRun  *string  `json:"last_run"`
+}
+
+// ArchiveField is part of an answer.
+type ArchiveField struct {
+	Region     *string `json:"region"`
+	Field      *string `json:"field"`
+	FirstDate  *string `json:"first_date"`
+	MostlyFrom *int64  `json:"mostly_from"`
 }

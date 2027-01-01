@@ -1,4 +1,4 @@
-// Type definitions for @greyhoundapi/sdk 2.1.0
+// Type definitions for @greyhoundapi/sdk 2.2.0
 // Generated from the same endpoint list as the documentation.
 
 export interface GreyhoundAPIOptions {
@@ -222,6 +222,7 @@ export interface ResultRunner {
   weight_kg?: number | null;
   weight?: Weight | null;
   betfair?: Betfair | null;
+  price_at?: PriceAt | null;
 }
 
 export interface Received {
@@ -239,6 +240,7 @@ export interface RaceResult {
   received?: Received | null;
   weather?: Weather | null;
   weather_absent?: string | null;
+  all_runners?: Array<DeclaredRunner> | null;
 }
 
 export interface Race {
@@ -963,6 +965,8 @@ export interface Dog {
   sire?: string | null;
   dam?: string | null;
   career?: Career | null;
+  match_type?: string | null;
+  match_score?: number | null;
 }
 
 export interface DogRun {
@@ -1174,6 +1178,12 @@ export interface ByTrainer {
 export interface DogStatsFilter {
   track_id?: number | null;
   distance_m?: number | null;
+  grade?: string | null;
+  trap?: number | null;
+  last_n?: number | null;
+  date_from?: string | null;
+  date_to?: string | null;
+  group_by?: string | null;
 }
 
 export interface Missing {
@@ -1201,6 +1211,10 @@ export interface DogStats {
   calculated_at?: string | null;
   calculated_from?: string | null;
   missing?: Missing | null;
+  by_period?: Array<StatsPeriod> | null;
+  by_light?: unknown | null;
+  by_rain?: unknown | null;
+  by_comment?: unknown | null;
 }
 
 export interface TrainerFiguresByTrack {
@@ -1222,6 +1236,8 @@ export interface Trainer {
   slug?: string | null;
   regions?: Array<string> | null;
   stats?: TrainerFigures | null;
+  match_type?: string | null;
+  match_score?: number | null;
 }
 
 export interface TrainerEntry {
@@ -1277,6 +1293,8 @@ export interface TrainerStats {
   calculated_at?: string | null;
   calculated_from?: string | null;
   missing?: Missing | null;
+  by_period?: Array<StatsPeriod> | null;
+  filter?: DogStatsFilter | null;
 }
 
 export interface OwnerDog {
@@ -1689,6 +1707,8 @@ export interface Archive {
   entities?: Array<Entitie> | null;
   totals?: Total | null;
   tracks?: Array<ArchiveTrack> | null;
+  fields?: Array<ArchiveField> | null;
+  race_counts?: unknown | null;
 }
 
 export interface ReferenceRegion {
@@ -1877,6 +1897,241 @@ export interface TrapHistory {
   months?: Array<TrapHistoryMonth> | null;
 }
 
+export interface AnyChange {
+  at?: string | null;
+  type?: string | null;
+  race_id?: number | null;
+  track?: TrackRef | null;
+  race_number?: number | null;
+  scheduled_start?: string | null;
+  trap?: number | null;
+  previous_trap?: number | null;
+  dog_id?: number | null;
+  dog_name?: string | null;
+  replaced_by?: DogName | null;
+  replaces?: DogName | null;
+  result_status?: string | null;
+  previous_result_status?: string | null;
+  changed_fields?: Array<string> | null;
+  positions?: Array<ChangedPosition> | null;
+}
+
+export interface EventRunner {
+  dog_id?: number | null;
+  dog_name?: string | null;
+  trap?: number | null;
+  runner_status?: string | null;
+  trainer_id?: number | null;
+}
+
+export interface Event {
+  event_id?: string | null;
+  event?: string | null;
+  channel?: string | null;
+  race_id?: number | null;
+  track?: string | null;
+  status?: string | null;
+  previous_status?: string | null;
+  scheduled_start?: string | null;
+  ts?: string | null;
+  results_delay_s?: number | null;
+  result_status?: string | null;
+  previous_result_status?: string | null;
+  changed_fields?: Array<string> | null;
+  positions?: Array<ChangedPosition> | null;
+  field_size?: number | null;
+  new?: boolean | null;
+  runners?: Array<EventRunner> | null;
+}
+
+export interface Correction {
+  corrected_at?: string | null;
+  type?: string | null;
+  race_id?: number | null;
+  race_date?: string | null;
+  region?: string | null;
+  track_id?: number | null;
+  dog_id?: number | null;
+  old_dog_id?: number | null;
+  new_dog_id?: number | null;
+  kept_race_id?: number | null;
+  changed_fields?: Array<string> | null;
+  reason?: string | null;
+}
+
+export interface LeaderboardRow {
+  rank?: number | null;
+  trainer_id?: number | null;
+  owner_id?: number | null;
+  dog_id?: number | null;
+  name?: string | null;
+  runs?: number | null;
+  wins?: number | null;
+  places?: number | null;
+  win_rate?: number | null;
+}
+
+export interface DogMatch {
+  dog_id?: number | null;
+  name?: string | null;
+  born?: string | null;
+  sex?: string | null;
+  sire?: string | null;
+  dam?: string | null;
+  regions?: Array<string> | null;
+  first_run?: string | null;
+  last_run?: string | null;
+  matched_on?: Array<string> | null;
+  confirmed?: boolean | null;
+}
+
+export interface DogIdentity {
+  dog_id?: number | null;
+  name?: string | null;
+  born?: string | null;
+  sex?: string | null;
+  sire?: string | null;
+  dam?: string | null;
+  regions?: Array<string> | null;
+  first_run?: string | null;
+  last_run?: string | null;
+  joined_dog_ids?: Array<number> | null;
+  possible_matches?: Array<DogMatch> | null;
+}
+
+export interface StandardTime {
+  distance_m?: number | null;
+  grade?: string | null;
+  race_type?: string | null;
+  races?: number | null;
+  races_with_time?: number | null;
+  median_winning_time_s?: number | null;
+  lower_quartile_s?: number | null;
+  upper_quartile_s?: number | null;
+  median_sectional_s?: number | null;
+  sectional_lower_quartile_s?: number | null;
+  sectional_upper_quartile_s?: number | null;
+  runners?: number | null;
+  runners_with_sectional?: number | null;
+  sectional_coverage_pct?: number | null;
+}
+
+export interface FastestRun {
+  rank?: number | null;
+  dog_id?: number | null;
+  dog_name?: string | null;
+  run_time_s?: number | null;
+  adjusted_time_s?: number | null;
+  sectional_s?: number | null;
+  going?: string | null;
+  grade?: string | null;
+  race_id?: number | null;
+  date?: string | null;
+}
+
+export interface WeatherBand {
+  band?: string | null;
+  change_s?: number | null;
+  low_s?: number | null;
+  high_s?: number | null;
+  clear?: boolean | null;
+  runs?: number | null;
+  races?: number | null;
+  meetings?: number | null;
+}
+
+export interface WeatherEffect {
+  track_id?: number | null;
+  name?: string | null;
+  region?: string | null;
+  distance_m?: number | null;
+  verdict?: string | null;
+  answer?: string | null;
+  from?: string | null;
+  to?: string | null;
+  runs?: number | null;
+  races?: number | null;
+  meetings?: number | null;
+  rain?: Array<WeatherBand> | null;
+  wind?: Array<WeatherBand> | null;
+  temperature?: Array<WeatherBand> | null;
+  tested?: unknown | null;
+  note?: string | null;
+}
+
+export interface WhyEmpty {
+  code?: string | null;
+  text?: string | null;
+}
+
+export interface FieldCompleteness {
+  region?: string | null;
+  track_id?: number | null;
+  track_name?: string | null;
+  distance_m?: number | null;
+  year?: number | null;
+  field?: string | null;
+  races?: number | null;
+  placed_runners?: number | null;
+  runners_with_value?: number | null;
+  share_filled?: number | null;
+  years?: unknown | null;
+  lowest_share?: number | null;
+  lowest_year?: number | null;
+  why_empty?: WhyEmpty | null;
+  counted_utc?: string | null;
+}
+
+export interface FAQAnswer {
+  id?: string | null;
+  group?: string | null;
+  question?: string | null;
+  answer?: string | null;
+  url?: string | null;
+  updated_at?: string | null;
+}
+
+export interface PriceAt {
+  back_price?: number | null;
+  lay_price?: number | null;
+  read_at?: string | null;
+  seconds_before_off?: number | null;
+}
+
+export interface DeclaredRunner {
+  dog_id?: number | null;
+  dog_name?: string | null;
+  trap?: number | null;
+  rug?: number | null;
+  runner_status?: string | null;
+  position?: number | null;
+  btn?: Margin | null;
+  run_time_s?: number | null;
+  adjusted_time_s?: number | null;
+  sectional_s?: number | null;
+  sp?: StartingPrice | null;
+  weight_kg?: number | null;
+  trainer?: TrainerRef | null;
+  price_at?: PriceAt | null;
+}
+
+export interface StatsPeriod {
+  period?: string | null;
+  runs?: number | null;
+  wins?: number | null;
+  places?: number | null;
+  win_rate?: number | null;
+  first_run?: string | null;
+  last_run?: string | null;
+}
+
+export interface ArchiveField {
+  region?: string | null;
+  field?: string | null;
+  first_date?: string | null;
+  mostly_from?: number | null;
+}
+
 export interface RacecardsTodayParams {
   /** Filter by region code: GB, AU or IE. */
   region?: RegionCode | null;
@@ -1991,6 +2246,164 @@ export interface TracksTrapHistoryParams {
   distance_m: number;
 }
 
+export interface ChangesListParams {
+  /** Only changes after this UTC time. Leave it out for the last 24 hours. To go on from your last call, send the meta.complete_to it gave. */
+  since?: string | Date | null;
+  /** Only these kinds of change, one or several, comma separated: start_time_changed, runner_withdrawn, reserve_promoted, runner_added, trap_changed, runner_reinstated, card_redrawn or result_updated. */
+  type?: string | null;
+  /** Filter by region code: GB, AU or IE. */
+  region?: RegionCode | null;
+  /** Filter to a single track. Track IDs come from List tracks. */
+  track_id?: number | null;
+  /** Only changes that touch this dog: those that name it, also as the dog that was replaced or came in, and a new start time, a redrawn card or a corrected result of a race it is in. */
+  dog_id?: number | null;
+  /** The same for every dog of one trainer. */
+  trainer_id?: number | null;
+  /** Opaque pagination cursor from the previous response's meta.next_cursor. */
+  cursor?: string | null;
+  /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
+  limit?: number | null;
+}
+
+export interface ChangesEventsParams {
+  /** Only events sent since this UTC time, such as the time your server went down. Leave it out for all that are kept. */
+  since?: string | Date | null;
+  /** Only these events, one or several, comma separated: race.status_changed, result.received, result.updated or card.updated. */
+  event?: string | null;
+  /** Filter by region code: GB, AU or IE. */
+  region?: RegionCode | null;
+  /** Filter to a single track. Track IDs come from List tracks. */
+  track_id?: number | null;
+  /** Only events on this race. */
+  race_id?: number | null;
+  /** Opaque pagination cursor from the previous response's meta.next_cursor. */
+  cursor?: string | null;
+  /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
+  limit?: number | null;
+}
+
+export interface ChangesCorrectionsParams {
+  /** Only corrections made since this UTC time. Use the time you started your last import or your last call. Leave it out for all that are kept. */
+  since?: string | Date | null;
+  /** Only races in this country, and dogs that have run there: GB, AU or IE. */
+  region?: RegionCode | null;
+  /** Filter to a single track. Track IDs come from List tracks. */
+  track_id?: number | null;
+  /** Only one kind: race_corrected, runner_corrected, price_corrected, dog_joined, dog_renamed or race_removed. */
+  type?: "race_corrected" | "runner_corrected" | "price_corrected" | "dog_joined" | "dog_renamed" | "race_removed" | null;
+  /** Only corrections to one field, under its name in changed_fields, such as sp, run_time_s, distance_m, trainer or dog_id. A name it does not know gets the full list back. */
+  field?: string | null;
+  /** Opaque pagination cursor from the previous response's meta.next_cursor. */
+  cursor?: string | null;
+  /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
+  limit?: number | null;
+}
+
+export interface ResultsLeaderboardsParams {
+  /** What to rank: trainer, which is used when you leave this out, owner or dog. */
+  entity?: "trainer" | "owner" | "dog" | null;
+  /** What to rank by, highest first. wins when you leave this out. */
+  sort?: "wins" | "runs" | "win_rate" | null;
+  /** The first day to count, by the date at the track. Leave out both dates for the last 30 days. */
+  date_from?: string | Date | null;
+  /** The last day to count, itself included. Leave it out for up to the newest day there is. A period can be up to a year. */
+  date_to?: string | Date | null;
+  /** Filter by region code: GB, AU or IE. */
+  region?: RegionCode | null;
+  /** Filter to a single track. Track IDs come from List tracks. */
+  track_id?: number | null;
+  /** Filter by race distance in metres. */
+  distance_m?: number | null;
+  /** Filter by composed grade, e.g. A2, S1, D3, OR. */
+  grade?: string | null;
+  /** List only those with at least this many runs. Without it, sort=win_rate asks for 20 runs, or 10 for a dog, so that one lucky run does not lead the table. */
+  min_runs?: number | null;
+  /** Pass meta.next_cursor back for the next page. The tables are built again each night. A cursor from before that carries on from the same place in the new tables, so a name can come twice or be missed: when meta.computed_utc changes between two pages, start again for an exact list. */
+  cursor?: string | null;
+  /** How many to list, 1–50. Defaults to 50. */
+  limit?: number | null;
+}
+
+export interface TracksStandardTimesParams {
+  /** One race distance in metres. Leave it out for every distance at the track. A distance not raced there answers 404 and lists the ones that are. */
+  distance_m?: number | null;
+  /** One grade, such as A3. Leave it out for every grade, a row for each. */
+  grade?: string | null;
+  /** The first day to count, by the date at the track. Leave out both dates for the last 365 days. */
+  date_from?: string | Date | null;
+  /** The last day to count, itself included. Both dates together cover up to 366 days. */
+  date_to?: string | Date | null;
+  /** Only races run on this going, in Great Britain and Ireland. Australian going is a word with no figure, so it is in none of these. See where each going band starts and ends. */
+  going?: "fast" | "slightly_fast" | "standard" | "slightly_slow" | "slow" | null;
+  /** Opaque pagination cursor from the previous response's meta.next_cursor. */
+  cursor?: string | null;
+  /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
+  limit?: number | null;
+}
+
+export interface TracksFastestParams {
+  /** The race distance in metres. A distance not raced there answers 404 and lists the ones that are. */
+  distance_m: number;
+  /** The first day to count, by the date at the track. Leave out both dates for the last 30 days. */
+  date_from?: string | Date | null;
+  /** The last day to count, itself included. Leave it out for up to today. */
+  date_to?: string | Date | null;
+  /** What to rank by: run_time_s, the dog's own time to the line, which is used when you leave this out; adjusted_time_s, that time with the going allowed for; or sectional_s, the time to the first timing point. */
+  measure?: "run_time_s" | "adjusted_time_s" | "sectional_s" | null;
+  /** true gives each dog once, with its fastest run. Without it a dog is listed for every run that is fast enough. */
+  one_per_dog?: boolean | null;
+  /** Only Flat races or only Hurdles. */
+  race_type?: "Flat" | "Hurdles" | null;
+  /** How many to list, 1–50. Defaults to 50. */
+  limit?: number | null;
+}
+
+export interface TracksWeatherEffectParams {
+  /** The race distance in metres. Needed: the same weather can matter over one distance and not another. A distance not raced there answers 404 and lists the ones that are. */
+  distance_m: number;
+}
+
+export interface ArchiveCompletenessParams {
+  /** One field or several, comma separated: run_time_s, adjusted_time_s, sectional_s, going, weight_kg, trainer, owner, comment, weather, sp, back_price, lay_price, grade, prize_money or scheduled_start, which is a published start time. Leave it out for all of them. */
+  field?: string | null;
+  /** The first year, such as 2018. */
+  year_from?: number | null;
+  /** The last year. Defaults to the year we are in. */
+  year_to?: number | null;
+  /** Only rows where at least this share of placed runners has the value, from 0 to 1: 0.9 is 90%. */
+  min_share?: number | null;
+  /** true gives only the tracks that reach min_share on every field asked for in every year of the range, in one row for each track and field. It needs year_from and min_share. */
+  every_year?: boolean | null;
+  /** Only tracks in this country: GB, AU or IE. */
+  region?: RegionCode | null;
+  /** Filter to a single track. Track IDs come from List tracks. */
+  track_id?: number | null;
+  /** track counts all distances at a track together, with distance_m null. distance gives each distance a row of its own. Defaults to track. */
+  by?: "track" | "distance" | null;
+  /** Only this distance, in metres, at each track. */
+  distance_m?: number | null;
+  /** Opaque pagination cursor from the previous response's meta.next_cursor. */
+  cursor?: string | null;
+  /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
+  limit?: number | null;
+}
+
+export interface FaqParams {
+  /** A question in plain words. The answers that fit come first. */
+  q?: string | null;
+  /** One group of answers. */
+  group?: string | null;
+  /** The page, from 1. */
+  page?: number | null;
+  /** Answers on a page. */
+  per_page?: number | null;
+}
+
+export interface RacesFieldParams {
+  /** Count only runs before this UTC time. Defaults to the start of the race, and cannot be later than it. */
+  as_of?: string | Date | null;
+}
+
 export interface WriteupsUpcomingParams {
   /** Window size in hours, 1 to 48. Defaults to 24. */
   hours?: number | null;
@@ -2099,6 +2512,16 @@ export interface ResultsSearchParams {
   limit?: number | null;
   /** Page number (1-based), a simpler alternative to cursor. When set, the response also returns meta.page, meta.per_page, meta.total, meta.total_pages, meta.next_page and meta.prev_page. The first page carries these even without page. Prefer cursor for long lists; use page for browsing or date-filtered queries. */
   page?: number | null;
+  /** true for handicap races only, where the dogs start from different marks, or false to leave them out. We mark handicaps in British races only, so true finds none in Ireland or Australia. */
+  is_handicap?: boolean | null;
+  /** Send all_runners to get every declared dog with each race, not only the placed ones: result.all_runners lists the scratched, withdrawn and reserve dogs and those that did not finish as well, each with its runner_status. It works with every filter here and with cursor. limit still counts races, and a page is still one call. */
+  include?: string | null;
+  /** What to put the races in order of: scheduled_start, the start time, which is used when you leave this out, or winner_sp, the starting price of the winner. */
+  sort?: "scheduled_start" | "winner_sp" | null;
+  /** desc for the latest race or the biggest price first, which is used when you leave this out, or asc for the oldest race or the shortest price first. */
+  order?: "desc" | "asc" | null;
+  /** Give every dog its price at this moment before the off, 0 to 3600 seconds: 120 for two minutes out. Each then carries price_at, or null where no reading was kept. Send include=all_runners with it for every runner and not only the placed ones. */
+  price_at_seconds_before_off?: number | null;
 }
 
 export interface ResultsBreakdownParams {
@@ -2205,6 +2628,8 @@ export interface DogsSearchParams {
   cursor?: string | null;
   /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
   limit?: number | null;
+  /** Send true to find the name when it is spelt a little differently. Apostrophes, spaces and capitals make no difference, and small spelling mistakes are forgiven. The closest names come first, each with match_type and match_score. */
+  fuzzy?: boolean | null;
 }
 
 export interface DogsFormParams {
@@ -2233,6 +2658,20 @@ export interface DogsStatsParams {
   track_id?: number | null;
   /** Restrict every split to this distance. */
   distance_m?: number | null;
+  /** Restrict every split to this grade. */
+  grade?: string | null;
+  /** Restrict every split to runs from this day on, by the date at the track. */
+  date_from?: string | Date | null;
+  /** Restrict every split to runs up to this day, itself included. */
+  date_to?: string | Date | null;
+  /** Get the record period by period as well, in by_period: year or month. Without dates it covers the whole career. */
+  group_by?: "year" | "month" | null;
+  /** Restrict every split to runs from this trap. */
+  trap?: number | null;
+  /** Restrict every split to its newest runs, 1 to 500, that fit the other filters: 20 for its last 20 runs. overall stays the whole career. */
+  last_n?: number | null;
+  /** Count the runs with any of these in-running events, each run once, in by_comment.in_running.any_of. Names come from the comment vocabulary, with a colon and a place to ask for one place. Up to 20, separated by commas. */
+  events?: string | null;
 }
 
 export interface TrainersSearchParams {
@@ -2242,6 +2681,8 @@ export interface TrainersSearchParams {
   cursor?: string | null;
   /** Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused. */
   limit?: number | null;
+  /** Send true to find the name when it is spelt a little differently. Apostrophes, spaces and capitals make no difference, and small spelling mistakes are forgiven. The closest names come first, each with match_type and match_score. */
+  fuzzy?: boolean | null;
 }
 
 export interface TrainersRunnersParams {
@@ -2269,6 +2710,16 @@ export interface TrainersStatsParams {
   months?: number | null;
   /** Restrict every split to one track. */
   track_id?: number | null;
+  /** Restrict every split to one distance. */
+  distance_m?: number | null;
+  /** Restrict every split to one grade. */
+  grade?: string | null;
+  /** The first day to count, by the date at the track. Every split goes by it. Without date_to it runs up to today. */
+  date_from?: string | Date | null;
+  /** The last day to count, itself included. Without date_from it goes back to the first run held. */
+  date_to?: string | Date | null;
+  /** Get the record period by period as well, in by_period: year or month. Without dates or months, year covers this year and the four before it, and month this month and the eleven before it. */
+  group_by?: "year" | "month" | null;
 }
 
 export interface OwnersSearchParams {
@@ -2363,6 +2814,8 @@ export interface CoverageParams {
 export interface ArchiveParams {
   /** GB, AU or IE. Omit for every region. */
   region?: RegionCode | null;
+  /** false returns tracks empty, for a short answer with the field dates and the totals. Defaults to true. */
+  tracks?: boolean | null;
 }
 
 export class GreyhoundAPI {
@@ -2402,7 +2855,7 @@ export class GreyhoundAPI {
     /** Races from the archive that ran under matching conditions at this track and distance, with what actually happened in them, and an explicit list of what each one matched on and where it differs. Live Plus plan. */
     precedents(raceId: Id, params?: RacesPrecedentsParams): Promise<Envelope<RacePrecedents>>;
     /** The whole field in one call: record here, grade record, layoff and the draw, per runner. Live Plus plan. */
-    field(raceId: Id): Promise<Envelope<RaceField>>;
+    field(raceId: Id, params?: RacesFieldParams): Promise<Envelope<RaceField>>;
     /** Conditions and measured early pace for one race in a single request, joined per runner, the trap record at this track and distance, typical winning times, field experience, and each runner's early split with the sample behind it. Live Plus plan. */
     analysis(raceId: Id): Promise<Envelope<RaceAnalysis>>;
     /** Each runner's measured early split from past runs at this track over this exact distance, with the number of runs behind every figure and the runners we have no data for named rather than omitted. Live Plus plan. */
@@ -2411,7 +2864,7 @@ export class GreyhoundAPI {
     conditions(raceId: Id): Promise<Envelope<RaceConditions>>;
     /** The full race card with every runner's recent form attached, the race and its dogs' form lines in a single call instead of one request per runner. Live Plus plan. */
     form(raceId: Id, params?: RacesFormParams): Promise<Envelope<RaceForm>>;
-    /** Factual market data for a race: each runner's starting price plus the best Betfair back and lay prices captured seconds before the off, with the exchange selection id and the time they were taken. */
+    /** Factual market data for a race: each runner's starting price plus the best exchange back and lay prices captured seconds before the off, with the exchange selection id and the time they were taken. */
     market(raceId: Id): Promise<Envelope<RaceMarket>>;
     /** Every change to a race's card or its result, oldest first: withdrawals, reserves, new runners, changed traps, redrawn cards and corrected results. They stay readable after the race. */
     changes(raceId: Id, params?: RacesChangesParams): Promise<Envelope<RaceChange[]>>;
@@ -2450,7 +2903,7 @@ export class GreyhoundAPI {
     trials(dogId: Id, params?: DogsTrialsParams): Promise<Envelope<DogTrial[]>>;
     /** A greyhound's declared upcoming runs: race, track, grade, distance, trap draw and track-local start time. */
     entries(dogId: Id): Promise<Envelope<DogEntry[]>>;
-    /** Every historical run for a greyhound with its starting price and the Betfair back and lay prices taken just before the off, factual market data across the dog's whole career. */
+    /** Every historical run for a greyhound with its starting price and the exchange back and lay prices taken just before the off, factual market data across the dog's whole career. */
     prices(dogId: Id, params?: DogsPricesParams): Promise<Envelope<DogPrice[]>>;
     /** Compare two greyhounds directly: shared races, who finished ahead and how often, plus each dog's career record, the factual rivalry view. */
     headToHead(dogId: Id, rivalId: Id): Promise<Envelope<HeadToHead>>;
@@ -2458,6 +2911,8 @@ export class GreyhoundAPI {
     pace(dogId: Id): Promise<Envelope<DogPace>>;
     /** Career splits for one greyhound: strike rate by distance, trap, track, grade, going and trainer, with best and average winning times in each, what tends to happen, rather than what happened. Narrow every split to one track and distance with track_id and distance_m. Live Plus plan. */
     stats(dogId: Id, params?: DogsStatsParams): Promise<Envelope<DogStats>>;
+    /** Whether one greyhound is held as two records, such as an Irish and a British one: the ids already joined to this dog, and other records that may be the same dog, with what matches and whether it is confirmed. */
+    identity(dogId: Id): Promise<Envelope<DogIdentity>>;
   };
 
   results: {
@@ -2471,6 +2926,17 @@ export class GreyhoundAPI {
     breakdown(params: ResultsBreakdownParams): Promise<Envelope<BreakdownRow[]>>;
     /** Results ordered by the moment they reached the pipeline, the polling companion to the WebSocket stream, with a since cursor for gapless catch-up. */
     latest(params?: ResultsLatestParams): Promise<Envelope<Race[]>>;
+    /** Trainers, owners or dogs ranked by wins, runs or win rate over any period of up to a year, by country, track, distance or grade. */
+    leaderboards(params?: ResultsLeaderboardsParams): Promise<Envelope<LeaderboardRow[]>>;
+  };
+
+  changes: {
+    /** What changed on any race, in one list, oldest first: dogs withdrawn, reserves given a run, new traps, new start times and corrected results, each with its race, track and start time. */
+    list(params?: ChangesListParams): Promise<Envelope<AnyChange[]>>;
+    /** Every status change, result and card change that was sent on the stream and to webhooks in the last 30 days, oldest first, each with its event id, so a server that was down can read what it missed. */
+    events(params?: ChangesEventsParams): Promise<Envelope<Event[]>>;
+    /** Which past races, prices and dog ids have been corrected since a time you give, such as your last import: the race or dog, the fields that changed, when and why, oldest first. */
+    corrections(params?: ChangesCorrectionsParams): Promise<Envelope<Correction[]>>;
   };
 
   meetings: {
@@ -2519,6 +2985,12 @@ export class GreyhoundAPI {
     stats(trackId: Id): Promise<Envelope<TrackStats>>;
     /** Whether a trap wins more or less than it did: each trap's wins over the last 90 days beside the year before, at one distance, with the last twelve months one by one. */
     trapHistory(trackId: Id, params: TracksTrapHistoryParams): Promise<Envelope<TrapHistory>>;
+    /** What a normal winning time and a normal sectional are at a track, for each distance and grade: the middle value and the range that half of them fall in, over any period of up to a year. */
+    standardTimes(trackId: Id, params?: TracksStandardTimesParams): Promise<Envelope<StandardTime[]>>;
+    /** The fastest runs over one distance at a track in any period, ranked by run time, by adjusted time or by first sectional, up to 50 of them, each with the dog, going, grade, race and date. */
+    fastest(trackId: Id, params: TracksFastestParams): Promise<Envelope<FastestRun[]>>;
+    /** What rain, wind and temperature usually do to run times at a track over one distance: the change in seconds for each band of weather, its likely range, and the runs, races and meetings behind it. */
+    weatherEffect(trackId: Id, params: TracksWeatherEffectParams): Promise<Envelope<WeatherEffect>>;
   };
 
   sires: {
@@ -2541,7 +3013,7 @@ export class GreyhoundAPI {
 
   /** Live health of the data pipeline: last sync per region, races currently awaiting results, and 24-hour delay statistics, the same numbers shown on the public status page. */
   status(): Promise<Envelope<Status>>;
-  /** Every track and day: races carded, run, resulted and abandoned, checked against Betfair's own market list for anything we never received. On every key. */
+  /** Every track and day: races carded, run, resulted and abandoned, with anything we never received named. On every key. */
   coverage(params?: CoverageParams): Promise<Envelope<Coverage>>;
   /** Your own API key's consumption: requests today and this billing month, your plan's limits, and when each window resets. */
   usage(): Promise<Envelope<Usage>>;
@@ -2549,6 +3021,12 @@ export class GreyhoundAPI {
   archive(params?: ArchiveParams): Promise<Envelope<Archive>>;
   /** Decode tables for the whole API: race grades, regions and timezones, going descriptions and runner statuses. */
   reference(): Promise<Envelope<Reference>>;
+  /** One answer by its id, such as faq_257. Nothing is counted. */
+  faqAnswer(faqId: string): Promise<Envelope<FAQAnswer>>;
+  /** Our own answers about keys, plans, limits, errors and the data. Nothing is counted. */
+  faq(params?: FaqParams): Promise<Envelope<FAQAnswer[]>>;
+  /** How full each field is at each track in each year: of the dogs that were placed, how many have a sectional, a going, a starting price or any of 15 fields. It also finds the tracks that have every field you need in every year you want to test. */
+  archiveCompleteness(params?: ArchiveCompletenessParams): Promise<Envelope<FieldCompleteness[]>>;
 
   /** Call any path, for something this version has no method for. */
   request(method: string, path: string, opts?: { params?: Params }): Promise<Envelope>;

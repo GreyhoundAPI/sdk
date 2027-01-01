@@ -12,7 +12,7 @@ from typing import Any, Callable, Dict, Iterator, Literal, Mapping, NamedTuple, 
 
 from . import types as t
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 DEFAULT_BASE_URL = "https://api.greyhoundapi.com/v1"
 
@@ -540,14 +540,23 @@ class GreyhoundAPI:
         """
         return cast(t.RacePrecedentsResponse, self.get("/races/{race_id}/precedents".format(race_id=_enc(race_id)), {"limit": limit}))
 
-    def race_field(self, race_id: int) -> t.RaceFieldResponse:
+    def race_field(
+        self,
+        race_id: int,
+        *,
+        as_of: Optional[DateTimeLike] = None,
+    ) -> t.RaceFieldResponse:
         """The whole field in one call: record here, grade record, layoff and the draw, per runner.
 
         Live Plus plan.
 
         ``GET /races/{race_id}/field``
+
+        Args:
+            as_of: Count only runs before this UTC time. Defaults to the start of the race, and cannot
+                be later than it.
         """
-        return cast(t.RaceFieldResponse, self.get("/races/{race_id}/field".format(race_id=_enc(race_id))))
+        return cast(t.RaceFieldResponse, self.get("/races/{race_id}/field".format(race_id=_enc(race_id)), {"as_of": as_of}))
 
     def race_analysis(self, race_id: int) -> t.RaceAnalysisResponse:
         """Conditions and measured early pace for one race in a single request, joined per runner, the
@@ -596,7 +605,7 @@ class GreyhoundAPI:
         return cast(t.RaceFormResponse, self.get("/races/{race_id}/form".format(race_id=_enc(race_id)), {"runs": runs}))
 
     def race_market(self, race_id: int) -> t.RaceMarketResponse:
-        """Factual market data for a race: each runner's starting price plus the best Betfair back and
+        """Factual market data for a race: each runner's starting price plus the best exchange back and
         lay prices captured seconds before the off, with the exchange selection id and the time they
         were taken.
 
@@ -660,6 +669,101 @@ class GreyhoundAPI:
             limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
         """
         return cast(t.CurrentMarketListResponse, self.get("/markets", {"minutes_to_off": minutes_to_off, "ids": ids, "region": region, "changed_since": changed_since, "cursor": cursor, "limit": limit}))
+
+    def changes(
+        self,
+        *,
+        since: Optional[DateTimeLike] = None,
+        type: Optional[str] = None,
+        region: Optional[Region] = None,
+        track_id: Optional[int] = None,
+        dog_id: Optional[int] = None,
+        trainer_id: Optional[int] = None,
+        cursor: Optional[str] = None,
+        limit: Optional[int] = None,
+    ) -> t.AnyChangeListResponse:
+        """What changed on any race, in one list, oldest first: dogs withdrawn, reserves given a run,
+        new traps, new start times and corrected results, each with its race, track and start time.
+
+        ``GET /changes``
+
+        Args:
+            since: Only changes after this UTC time. Leave it out for the last 24 hours. To go on from
+                your last call, send the meta.complete_to it gave.
+            type: Only these kinds of change, one or several, comma separated: start_time_changed,
+                runner_withdrawn, reserve_promoted, runner_added, trap_changed, runner_reinstated,
+                card_redrawn or result_updated.
+            region: Filter by region code: GB, AU or IE.
+            track_id: Filter to a single track. Track IDs come from List tracks.
+            dog_id: Only changes that touch this dog: those that name it, also as the dog that was
+                replaced or came in, and a new start time, a redrawn card or a corrected result of a
+                race it is in.
+            trainer_id: The same for every dog of one trainer.
+            cursor: Opaque pagination cursor from the previous response's meta.next_cursor.
+            limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+        """
+        return cast(t.AnyChangeListResponse, self.get("/changes", {"since": since, "type": type, "region": region, "track_id": track_id, "dog_id": dog_id, "trainer_id": trainer_id, "cursor": cursor, "limit": limit}))
+
+    def events(
+        self,
+        *,
+        since: Optional[DateTimeLike] = None,
+        event: Optional[str] = None,
+        region: Optional[Region] = None,
+        track_id: Optional[int] = None,
+        race_id: Optional[int] = None,
+        cursor: Optional[str] = None,
+        limit: Optional[int] = None,
+    ) -> t.EventListResponse:
+        """Every status change, result and card change that was sent on the stream and to webhooks in
+        the last 30 days, oldest first, each with its event id, so a server that was down can read what
+        it missed.
+
+        ``GET /events``
+
+        Args:
+            since: Only events sent since this UTC time, such as the time your server went down. Leave
+                it out for all that are kept.
+            event: Only these events, one or several, comma separated: race.status_changed,
+                result.received, result.updated or card.updated.
+            region: Filter by region code: GB, AU or IE.
+            track_id: Filter to a single track. Track IDs come from List tracks.
+            race_id: Only events on this race.
+            cursor: Opaque pagination cursor from the previous response's meta.next_cursor.
+            limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+        """
+        return cast(t.EventListResponse, self.get("/events", {"since": since, "event": event, "region": region, "track_id": track_id, "race_id": race_id, "cursor": cursor, "limit": limit}))
+
+    def corrections(
+        self,
+        *,
+        since: Optional[DateTimeLike] = None,
+        region: Optional[Region] = None,
+        track_id: Optional[int] = None,
+        type: Optional[Literal["race_corrected", "runner_corrected", "price_corrected", "dog_joined", "dog_renamed", "race_removed"]] = None,
+        field: Optional[str] = None,
+        cursor: Optional[str] = None,
+        limit: Optional[int] = None,
+    ) -> t.CorrectionListResponse:
+        """Which past races, prices and dog ids have been corrected since a time you give, such as your
+        last import: the race or dog, the fields that changed, when and why, oldest first.
+
+        ``GET /corrections``
+
+        Args:
+            since: Only corrections made since this UTC time. Use the time you started your last import
+                or your last call. Leave it out for all that are kept.
+            region: Only races in this country, and dogs that have run there: GB, AU or IE.
+            track_id: Filter to a single track. Track IDs come from List tracks.
+            type: Only one kind: race_corrected, runner_corrected, price_corrected, dog_joined,
+                dog_renamed or race_removed.
+            field: Only corrections to one field, under its name in changed_fields, such as sp,
+                run_time_s, distance_m, trainer or dog_id. A name it does not know gets the full list
+                back.
+            cursor: Opaque pagination cursor from the previous response's meta.next_cursor.
+            limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+        """
+        return cast(t.CorrectionListResponse, self.get("/corrections", {"since": since, "region": region, "track_id": track_id, "type": type, "field": field, "cursor": cursor, "limit": limit}))
 
 
     # ---- results -----------------------------------------------------------
@@ -734,6 +838,11 @@ class GreyhoundAPI:
         going: Optional[Literal["fast", "slightly_fast", "standard", "slightly_slow", "slow"]] = None,
         winner_comment: Optional[str] = None,
         comment_place: Optional[str] = None,
+        is_handicap: Optional[bool] = None,
+        include: Optional[str] = None,
+        sort: Optional[Literal["scheduled_start", "winner_sp"]] = None,
+        order: Optional[Literal["desc", "asc"]] = None,
+        price_at_seconds_before_off: Optional[int] = None,
         cursor: Optional[str] = None,
         limit: Optional[int] = None,
         page: Optional[int] = None,
@@ -774,6 +883,21 @@ class GreyhoundAPI:
                 null. meta.comment_scan says how far each call read.
             comment_place: Live Plus. With an in-running winner_comment, only where it happened at
                 this place, e.g. bend_1, run_in, back_straight.
+            is_handicap: true for handicap races only, where the dogs start from different marks, or
+                false to leave them out. We mark handicaps in British races only, so true finds none in
+                Ireland or Australia.
+            include: Send all_runners to get every declared dog with each race, not only the placed
+                ones: result.all_runners lists the scratched, withdrawn and reserve dogs and those that
+                did not finish as well, each with its runner_status. It works with every filter here and
+                with cursor. limit still counts races, and a page is still one call.
+            sort: What to put the races in order of: scheduled_start, the start time, which is used when
+                you leave this out, or winner_sp, the starting price of the winner.
+            order: desc for the latest race or the biggest price first, which is used when you leave
+                this out, or asc for the oldest race or the shortest price first.
+            price_at_seconds_before_off: Give every dog its price at this moment before the off, 0 to
+                3600 seconds: 120 for two minutes out. Each then carries price_at, or null where no
+                reading was kept. Send include=all_runners with it for every runner and not only the
+                placed ones.
             cursor: Opaque pagination cursor from the previous response's meta.next_cursor.
             limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
             page: Page number (1-based), a simpler alternative to cursor. When set, the response
@@ -781,7 +905,7 @@ class GreyhoundAPI:
                 and meta.prev_page. The first page carries these even without page. Prefer cursor
                 for long lists; use page for browsing or date-filtered queries.
         """
-        return cast(t.RaceListResponse, self.get("/results", {"ids": ids, "date_from": date_from, "date_to": date_to, "region": region, "track_id": track_id, "grade": grade, "distance_m": distance_m, "dog_id": dog_id, "trainer_id": trainer_id, "owner_id": owner_id, "winner_trap": winner_trap, "winner_sp_min": winner_sp_min, "winner_sp_max": winner_sp_max, "going": going, "winner_comment": winner_comment, "comment_place": comment_place, "cursor": cursor, "limit": limit, "page": page}))
+        return cast(t.RaceListResponse, self.get("/results", {"ids": ids, "date_from": date_from, "date_to": date_to, "region": region, "track_id": track_id, "grade": grade, "distance_m": distance_m, "dog_id": dog_id, "trainer_id": trainer_id, "owner_id": owner_id, "winner_trap": winner_trap, "winner_sp_min": winner_sp_min, "winner_sp_max": winner_sp_max, "going": going, "winner_comment": winner_comment, "comment_place": comment_place, "is_handicap": is_handicap, "include": include, "sort": sort, "order": order, "price_at_seconds_before_off": price_at_seconds_before_off, "cursor": cursor, "limit": limit, "page": page}))
 
     def results_breakdown(
         self,
@@ -883,6 +1007,47 @@ class GreyhoundAPI:
         """
         return cast(t.RaceListResponse, self.get("/results/latest", {"since": since, "region": region, "cursor": cursor, "limit": limit, "page": page}))
 
+    def leaderboards(
+        self,
+        *,
+        entity: Optional[Literal["trainer", "owner", "dog"]] = None,
+        sort: Optional[Literal["wins", "runs", "win_rate"]] = None,
+        date_from: Optional[DateLike] = None,
+        date_to: Optional[DateLike] = None,
+        region: Optional[Region] = None,
+        track_id: Optional[int] = None,
+        distance_m: Optional[int] = None,
+        grade: Optional[str] = None,
+        min_runs: Optional[int] = None,
+        cursor: Optional[str] = None,
+        limit: Optional[int] = None,
+    ) -> t.LeaderboardRowListResponse:
+        """Trainers, owners or dogs ranked by wins, runs or win rate over any period of up to a year, by
+        country, track, distance or grade.
+
+        ``GET /leaderboards``
+
+        Args:
+            entity: What to rank: trainer, which is used when you leave this out, owner or dog.
+            sort: What to rank by, highest first. wins when you leave this out.
+            date_from: The first day to count, by the date at the track. Leave out both dates for the
+                last 30 days.
+            date_to: The last day to count, itself included. Leave it out for up to the newest day there
+                is. A period can be up to a year.
+            region: Filter by region code: GB, AU or IE.
+            track_id: Filter to a single track. Track IDs come from List tracks.
+            distance_m: Filter by race distance in metres.
+            grade: Filter by composed grade, e.g. A2, S1, D3, OR.
+            min_runs: List only those with at least this many runs. Without it, sort=win_rate asks for
+                20 runs, or 10 for a dog, so that one lucky run does not lead the table.
+            cursor: Pass meta.next_cursor back for the next page. The tables are built again each night.
+                A cursor from before that carries on from the same place in the new tables, so a name
+                can come twice or be missed: when meta.computed_utc changes between two pages, start
+                again for an exact list.
+            limit: How many to list, 1–50. Defaults to 50.
+        """
+        return cast(t.LeaderboardRowListResponse, self.get("/leaderboards", {"entity": entity, "sort": sort, "date_from": date_from, "date_to": date_to, "region": region, "track_id": track_id, "distance_m": distance_m, "grade": grade, "min_runs": min_runs, "cursor": cursor, "limit": limit}))
+
 
     # ---- meetings ----------------------------------------------------------
     def meetings(
@@ -978,6 +1143,7 @@ class GreyhoundAPI:
         sire: Optional[str] = None,
         dam: Optional[str] = None,
         sex: Optional[str] = None,
+        fuzzy: Optional[bool] = None,
         cursor: Optional[str] = None,
         limit: Optional[int] = None,
     ) -> t.DogListResponse:
@@ -995,10 +1161,13 @@ class GreyhoundAPI:
             sire: Filter by sire name.
             dam: Filter by dam name.
             sex: d (dog) or b (bitch).
+            fuzzy: Send true to find the name when it is spelt a little differently. Apostrophes, spaces
+                and capitals make no difference, and small spelling mistakes are forgiven. The closest
+                names come first, each with match_type and match_score.
             cursor: Opaque pagination cursor from the previous response's meta.next_cursor.
             limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
         """
-        return cast(t.DogListResponse, self.get("/dogs/search", {"ids": ids, "name": name, "sire": sire, "dam": dam, "sex": sex, "cursor": cursor, "limit": limit}))
+        return cast(t.DogListResponse, self.get("/dogs/search", {"ids": ids, "name": name, "sire": sire, "dam": dam, "sex": sex, "fuzzy": fuzzy, "cursor": cursor, "limit": limit}))
 
     def dog(self, dog_id: int) -> t.DogResponse:
         """A greyhound's full profile: identity, colour, breeding, seasonality and career statistics
@@ -1059,7 +1228,7 @@ class GreyhoundAPI:
         cursor: Optional[str] = None,
         limit: Optional[int] = None,
     ) -> t.DogPriceListResponse:
-        """Every historical run for a greyhound with its starting price and the Betfair back and lay
+        """Every historical run for a greyhound with its starting price and the exchange back and lay
         prices taken just before the off, factual market data across the dog's whole career.
 
         ``GET /dogs/{dog_id}/prices``
@@ -1095,6 +1264,13 @@ class GreyhoundAPI:
         *,
         track_id: Optional[int] = None,
         distance_m: Optional[int] = None,
+        grade: Optional[str] = None,
+        date_from: Optional[DateLike] = None,
+        date_to: Optional[DateLike] = None,
+        group_by: Optional[Literal["year", "month"]] = None,
+        trap: Optional[int] = None,
+        last_n: Optional[int] = None,
+        events: Optional[str] = None,
     ) -> t.DogStatsResponse:
         """Career splits for one greyhound: strike rate by distance, trap, track, grade, going and
         trainer, with best and average winning times in each, what tends to happen, rather than what
@@ -1108,8 +1284,28 @@ class GreyhoundAPI:
             track_id: Restrict every split to this track. Combine with distance_m to ask "at this
                 track, over this trip".
             distance_m: Restrict every split to this distance.
+            grade: Restrict every split to this grade.
+            date_from: Restrict every split to runs from this day on, by the date at the track.
+            date_to: Restrict every split to runs up to this day, itself included.
+            group_by: Get the record period by period as well, in by_period: year or month. Without
+                dates it covers the whole career.
+            trap: Restrict every split to runs from this trap.
+            last_n: Restrict every split to its newest runs, 1 to 500, that fit the other filters: 20
+                for its last 20 runs. overall stays the whole career.
+            events: Count the runs with any of these in-running events, each run once, in
+                by_comment.in_running.any_of. Names come from the comment vocabulary, with a colon and a
+                place to ask for one place. Up to 20, separated by commas.
         """
-        return cast(t.DogStatsResponse, self.get("/dogs/{dog_id}/stats".format(dog_id=_enc(dog_id)), {"track_id": track_id, "distance_m": distance_m}))
+        return cast(t.DogStatsResponse, self.get("/dogs/{dog_id}/stats".format(dog_id=_enc(dog_id)), {"track_id": track_id, "distance_m": distance_m, "grade": grade, "date_from": date_from, "date_to": date_to, "group_by": group_by, "trap": trap, "last_n": last_n, "events": events}))
+
+    def dog_identity(self, dog_id: int) -> t.DogIdentityResponse:
+        """Whether one greyhound is held as two records, such as an Irish and a British one: the ids
+        already joined to this dog, and other records that may be the same dog, with what matches and
+        whether it is confirmed.
+
+        ``GET /dogs/{dog_id}/identity``
+        """
+        return cast(t.DogIdentityResponse, self.get("/dogs/{dog_id}/identity".format(dog_id=_enc(dog_id))))
 
 
     # ---- trainers ----------------------------------------------------------
@@ -1117,6 +1313,7 @@ class GreyhoundAPI:
         self,
         name: str,
         *,
+        fuzzy: Optional[bool] = None,
         cursor: Optional[str] = None,
         limit: Optional[int] = None,
     ) -> t.TrainerListResponse:
@@ -1127,10 +1324,13 @@ class GreyhoundAPI:
 
         Args:
             name: Trainer name or part of it.
+            fuzzy: Send true to find the name when it is spelt a little differently. Apostrophes, spaces
+                and capitals make no difference, and small spelling mistakes are forgiven. The closest
+                names come first, each with match_type and match_score.
             cursor: Opaque pagination cursor from the previous response's meta.next_cursor.
             limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
         """
-        return cast(t.TrainerListResponse, self.get("/trainers/search", {"name": name, "cursor": cursor, "limit": limit}))
+        return cast(t.TrainerListResponse, self.get("/trainers/search", {"name": name, "fuzzy": fuzzy, "cursor": cursor, "limit": limit}))
 
     def trainer(self, trainer_id: int) -> t.TrainerResponse:
         """A trainer's profile with factual aggregates: runners and wins over the last 12 months,
@@ -1188,6 +1388,11 @@ class GreyhoundAPI:
         *,
         months: Optional[int] = None,
         track_id: Optional[int] = None,
+        distance_m: Optional[int] = None,
+        grade: Optional[str] = None,
+        date_from: Optional[DateLike] = None,
+        date_to: Optional[DateLike] = None,
+        group_by: Optional[Literal["year", "month"]] = None,
     ) -> t.TrainerStatsResponse:
         """Strike rate for one trainer split by track, distance, trap and grade over a rolling window,
         answering how a yard performs AT A GIVEN TRACK, which a flat results list cannot.
@@ -1199,8 +1404,17 @@ class GreyhoundAPI:
         Args:
             months: Rolling window in months. Default 12, maximum 60.
             track_id: Restrict every split to one track.
+            distance_m: Restrict every split to one distance.
+            grade: Restrict every split to one grade.
+            date_from: The first day to count, by the date at the track. Every split goes by it. Without
+                date_to it runs up to today.
+            date_to: The last day to count, itself included. Without date_from it goes back to the first
+                run held.
+            group_by: Get the record period by period as well, in by_period: year or month. Without
+                dates or months, year covers this year and the four before it, and month this month and
+                the eleven before it.
         """
-        return cast(t.TrainerStatsResponse, self.get("/trainers/{trainer_id}/stats".format(trainer_id=_enc(trainer_id)), {"months": months, "track_id": track_id}))
+        return cast(t.TrainerStatsResponse, self.get("/trainers/{trainer_id}/stats".format(trainer_id=_enc(trainer_id)), {"months": months, "track_id": track_id, "distance_m": distance_m, "grade": grade, "date_from": date_from, "date_to": date_to, "group_by": group_by}))
 
 
     # ---- owners ------------------------------------------------------------
@@ -1325,6 +1539,86 @@ class GreyhoundAPI:
                 those that are.
         """
         return cast(t.TrapHistoryResponse, self.get("/tracks/{track_id}/trap-history".format(track_id=_enc(track_id)), {"distance_m": distance_m}))
+
+    def track_standard_times(
+        self,
+        track_id: int,
+        *,
+        distance_m: Optional[int] = None,
+        grade: Optional[str] = None,
+        date_from: Optional[DateLike] = None,
+        date_to: Optional[DateLike] = None,
+        going: Optional[Literal["fast", "slightly_fast", "standard", "slightly_slow", "slow"]] = None,
+        cursor: Optional[str] = None,
+        limit: Optional[int] = None,
+    ) -> t.StandardTimeListResponse:
+        """What a normal winning time and a normal sectional are at a track, for each distance and
+        grade: the middle value and the range that half of them fall in, over any period of up to a
+        year.
+
+        ``GET /tracks/{track_id}/standard-times``
+
+        Args:
+            distance_m: One race distance in metres. Leave it out for every distance at the track. A
+                distance not raced there answers 404 and lists the ones that are.
+            grade: One grade, such as A3. Leave it out for every grade, a row for each.
+            date_from: The first day to count, by the date at the track. Leave out both dates for the
+                last 365 days.
+            date_to: The last day to count, itself included. Both dates together cover up to 366 days.
+            going: Only races run on this going, in Great Britain and Ireland. Australian going is a
+                word with no figure, so it is in none of these. See where each going band starts and
+                ends.
+            cursor: Opaque pagination cursor from the previous response's meta.next_cursor.
+            limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+        """
+        return cast(t.StandardTimeListResponse, self.get("/tracks/{track_id}/standard-times".format(track_id=_enc(track_id)), {"distance_m": distance_m, "grade": grade, "date_from": date_from, "date_to": date_to, "going": going, "cursor": cursor, "limit": limit}))
+
+    def track_fastest(
+        self,
+        track_id: int,
+        distance_m: int,
+        *,
+        date_from: Optional[DateLike] = None,
+        date_to: Optional[DateLike] = None,
+        measure: Optional[Literal["run_time_s", "adjusted_time_s", "sectional_s"]] = None,
+        one_per_dog: Optional[bool] = None,
+        race_type: Optional[Literal["Flat", "Hurdles"]] = None,
+        limit: Optional[int] = None,
+    ) -> t.FastestRunListResponse:
+        """The fastest runs over one distance at a track in any period, ranked by run time, by adjusted
+        time or by first sectional, up to 50 of them, each with the dog, going, grade, race and date.
+
+        ``GET /tracks/{track_id}/fastest``
+
+        Args:
+            distance_m: The race distance in metres. A distance not raced there answers 404 and lists
+                the ones that are.
+            date_from: The first day to count, by the date at the track. Leave out both dates for the
+                last 30 days.
+            date_to: The last day to count, itself included. Leave it out for up to today.
+            measure: What to rank by: run_time_s, the dog's own time to the line, which is used when you
+                leave this out; adjusted_time_s, that time with the going allowed for; or sectional_s,
+                the time to the first timing point.
+            one_per_dog: true gives each dog once, with its fastest run. Without it a dog is listed for
+                every run that is fast enough.
+            race_type: Only Flat races or only Hurdles.
+            limit: How many to list, 1–50. Defaults to 50.
+        """
+        return cast(t.FastestRunListResponse, self.get("/tracks/{track_id}/fastest".format(track_id=_enc(track_id)), {"distance_m": distance_m, "date_from": date_from, "date_to": date_to, "measure": measure, "one_per_dog": one_per_dog, "race_type": race_type, "limit": limit}))
+
+    def track_weather_effect(self, track_id: int, distance_m: int) -> t.WeatherEffectResponse:
+        """What rain, wind and temperature usually do to run times at a track over one distance: the
+        change in seconds for each band of weather, its likely range, and the runs, races and meetings
+        behind it.
+
+        ``GET /tracks/{track_id}/weather-effect``
+
+        Args:
+            distance_m: The race distance in metres. Needed: the same weather can matter over one
+                distance and not another. A distance not raced there answers 404 and lists the ones that
+                are.
+        """
+        return cast(t.WeatherEffectResponse, self.get("/tracks/{track_id}/weather-effect".format(track_id=_enc(track_id)), {"distance_m": distance_m}))
 
 
     # ---- breeding ----------------------------------------------------------
@@ -1453,8 +1747,8 @@ class GreyhoundAPI:
         return cast(t.StatusResponse, self.get("/status"))
 
     def coverage(self, *, date: Optional[DateLike] = None, region: Optional[Region] = None) -> t.CoverageResponse:
-        """Every track and day: races carded, run, resulted and abandoned, checked against Betfair's
-        own market list for anything we never received. On every key.
+        """Every track and day: races carded, run, resulted and abandoned, with anything
+        we never received named. On every key.
 
         ``GET /coverage``
 
@@ -1473,7 +1767,12 @@ class GreyhoundAPI:
         """
         return cast(t.UsageResponse, self.get("/usage"))
 
-    def archive(self, *, region: Optional[Region] = None) -> t.ArchiveResponse:
+    def archive(
+        self,
+        *,
+        region: Optional[Region] = None,
+        tracks: Optional[bool] = None,
+    ) -> t.ArchiveResponse:
         """The size of the dataset, counted rather than claimed: how many dogs, trainers, owners and
         tracks exist, how many runs and meetings, how many pace profiles and trap tables have been
         built, and races by track and distance with the earliest and latest date and how many carry
@@ -1483,8 +1782,53 @@ class GreyhoundAPI:
 
         Args:
             region: GB, AU or IE. Omit for every region.
+            tracks: false returns tracks empty, for a short answer with the field dates and the totals.
+                Defaults to true.
         """
-        return cast(t.ArchiveResponse, self.get("/archive", {"region": region}))
+        return cast(t.ArchiveResponse, self.get("/archive", {"region": region, "tracks": tracks}))
+
+    def archive_completeness(
+        self,
+        *,
+        field: Optional[str] = None,
+        year_from: Optional[int] = None,
+        year_to: Optional[int] = None,
+        min_share: Optional[float] = None,
+        every_year: Optional[bool] = None,
+        region: Optional[Region] = None,
+        track_id: Optional[int] = None,
+        by: Optional[Literal["track", "distance"]] = None,
+        distance_m: Optional[int] = None,
+        cursor: Optional[str] = None,
+        limit: Optional[int] = None,
+    ) -> t.FieldCompletenessListResponse:
+        """How full each field is at each track in each year: of the dogs that were placed, how many
+        have a sectional, a going, a starting price or any of 15 fields. It also finds the tracks that
+        have every field you need in every year you want to test.
+
+        ``GET /archive/completeness``
+
+        Args:
+            field: One field or several, comma separated: run_time_s, adjusted_time_s, sectional_s,
+                going, weight_kg, trainer, owner, comment, weather, sp, back_price, lay_price, grade,
+                prize_money or scheduled_start, which is a published start time. Leave it out for all of
+                them.
+            year_from: The first year, such as 2018.
+            year_to: The last year. Defaults to the year we are in.
+            min_share: Only rows where at least this share of placed runners has the value, from 0 to 1:
+                0.9 is 90%.
+            every_year: true gives only the tracks that reach min_share on every field asked for in
+                every year of the range, in one row for each track and field. It needs year_from and
+                min_share.
+            region: Only tracks in this country: GB, AU or IE.
+            track_id: Filter to a single track. Track IDs come from List tracks.
+            by: track counts all distances at a track together, with distance_m null. distance gives
+                each distance a row of its own. Defaults to track.
+            distance_m: Only this distance, in metres, at each track.
+            cursor: Opaque pagination cursor from the previous response's meta.next_cursor.
+            limit: Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+        """
+        return cast(t.FieldCompletenessListResponse, self.get("/archive/completeness", {"field": field, "year_from": year_from, "year_to": year_to, "min_share": min_share, "every_year": every_year, "region": region, "track_id": track_id, "by": by, "distance_m": distance_m, "cursor": cursor, "limit": limit}))
 
     def reference(self) -> t.ReferenceResponse:
         """Decode tables for the whole API: race grades, regions and timezones, going descriptions and
@@ -1493,4 +1837,31 @@ class GreyhoundAPI:
         ``GET /reference``
         """
         return cast(t.ReferenceResponse, self.get("/reference"))
+
+    def faq(
+        self,
+        *,
+        q: Optional[str] = None,
+        group: Optional[str] = None,
+        page: Optional[int] = None,
+        per_page: Optional[int] = None,
+    ) -> t.FAQAnswerListResponse:
+        """Our own answers about keys, plans, limits, errors and the data. Nothing is counted.
+
+        ``GET /faq``
+
+        Args:
+            q: A question in plain words. The answers that fit come first.
+            group: One group of answers.
+            page: The page, from 1.
+            per_page: Answers on a page.
+        """
+        return cast(t.FAQAnswerListResponse, self.get("/faq", {"q": q, "group": group, "page": page, "per_page": per_page}))
+
+    def faq_answer(self, faq_id: str) -> t.FAQAnswerResponse:
+        """One answer by its id, such as faq_257. Nothing is counted.
+
+        ``GET /faq/{faq_id}``
+        """
+        return cast(t.FAQAnswerResponse, self.get("/faq/{faq_id}".format(faq_id=_enc(faq_id))))
 

@@ -49,7 +49,9 @@ func TestEveryMethodReachesItsOwnPath(t *testing.T) {
 		}
 		var args []reflect.Value
 		for j := 1; j < m.Type.NumIn(); j++ {
-			if m.Type.In(j) == reflect.TypeOf(Params{}) {
+			if m.Type.In(j) == reflect.TypeOf([]Params{}) {
+				continue
+			} else if m.Type.In(j) == reflect.TypeOf(Params{}) {
 				args = append(args, reflect.ValueOf(Params(nil)))
 			} else {
 				args = append(args, reflect.ValueOf(7))
@@ -60,8 +62,8 @@ func TestEveryMethodReachesItsOwnPath(t *testing.T) {
 		}
 		paths[(*seen)[len(*seen)-1].URL.Path] = true
 	}
-	if len(*seen) != 69 || len(paths) != 69 {
-		t.Fatalf("%d calls, %d paths, wanted 69 of each", len(*seen), len(paths))
+	if len(*seen) != 80 || len(paths) != 80 {
+		t.Fatalf("%d calls, %d paths, wanted 80 of each", len(*seen), len(paths))
 	}
 	if h := (*seen)[0].Header; h.Get("X-API-Key") != "k" || !strings.HasPrefix(h.Get("User-Agent"), "greyhoundapi-go/") {
 		t.Fatal("key or user agent not sent")

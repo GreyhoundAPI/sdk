@@ -2,6 +2,13 @@
 
 What changes in the API itself is in its own [changelog](https://greyhoundapi.com/documentation/changelog).
 
+## 2.2.0
+
+- Eleven new calls, in all four languages: what changed on any race (`changes`), what a server that was down has missed (`events`), past races that were corrected (`corrections`), league tables of trainers, owners and dogs (`leaderboards`), whether one dog is held as two records (`dog_identity`), normal times (`track_standard_times`), the fastest runs (`track_fastest`) and what the weather does to times (`track_weather_effect`), how full each field is by track and year (`archive_completeness`), and the answers of the site's FAQ (`faq`, `faq_answer`).
+- New filters. `results`: `is_handicap`, `include`, `sort`, `order` and `price_at_seconds_before_off`. `dog_stats`: `grade`, `trap`, `last_n`, `events`, dates and `group_by`. `trainer_stats`: `distance_m`, `grade`, dates and `group_by`. `search_dogs` and `search_trainers`: `fuzzy`. `race_field`: `as_of`. `archive`: `tracks`.
+- An answer shown in the README is a real race, so its ids can be opened.
+- Code written for 2.1 works as it did.
+
 ## 2.1.0
 
 - Five new calls, in all four languages: every change to a card or a result (`race_changes`), how the dogs of a race have run since (`race_next_runs`), the prices of the races about to start (`markets`), the prices through the last three minutes (`race_market_history`), and whether a trap wins more or less than it did (`track_trap_history`).

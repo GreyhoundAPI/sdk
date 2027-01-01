@@ -17,19 +17,19 @@ function client(plan = [], opts = {}) {
   return { gapi: new GreyhoundAPI({ apiKey: "k", fetch, ...opts }), seen };
 }
 
-test("all 69 methods reach their own path, and every one is typed", async () => {
+test("all 80 methods reach their own path, and every one is typed", async () => {
   const { gapi, seen } = client();
   const types = readFileSync(new URL("../index.d.ts", import.meta.url), "utf8");
-  const own = ["status", "coverage", "usage", "archive", "reference"].map((n) => [n, gapi[n].bind(gapi), gapi[n].length]);
+  const own = ["status", "coverage", "usage", "archive", "reference", "archiveCompleteness", "faq", "faqAnswer"].map((n) => [n, gapi[n].bind(gapi), gapi[n].length]);
   for (const [group, value] of Object.entries(gapi)) {
     if (value && typeof value === "object") for (const [n, fn] of Object.entries(value)) if (typeof fn === "function") own.push([`${group}.${n}`, fn, fn.length]);
   }
-  assert.equal(own.length, 69);
+  assert.equal(own.length, 80);
   for (const [name, fn] of own) {
     await fn(...(String(fn).includes("enc(") ? [7, 7] : []));
     assert.ok(types.includes(` ${name.split(".").pop()}(`), name);
   }
-  assert.equal(new Set(seen.map((s) => s.url.pathname)).size, 69);
+  assert.equal(new Set(seen.map((s) => s.url.pathname)).size, 80);
   assert.ok(seen.every((s) => s.init.headers["X-API-Key"] === "k" && s.init.headers["User-Agent"].startsWith("greyhoundapi-js/")));
 });
 

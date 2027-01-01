@@ -15,7 +15,7 @@ namespace GreyhoundApi;
  */
 class Client
 {
-    const VERSION = '2.1.0';
+    const VERSION = '2.2.0';
 
     /** @var string */
     private $apiKey;
@@ -424,12 +424,17 @@ class Client
      *
      * GET /races/{race_id}/field
      *
+     * Filters:
+     *   - as_of (string|\DateTimeInterface): Count only runs before this UTC time. Defaults to the
+     *     start of the race, and cannot be later than it.
+     *
      * @param int|string $raceId
+     * @param array<string, mixed> $params
      * @return array{meta: array<string, mixed>, data: array<mixed>}
      */
-    public function raceField($raceId): array
+    public function raceField($raceId, array $params = []): array
     {
-        return $this->get('/races/' . self::enc($raceId) . '/field');
+        return $this->get('/races/' . self::enc($raceId) . '/field', $params);
     }
 
     /**
@@ -496,7 +501,7 @@ class Client
     }
 
     /**
-     * Factual market data for a race: each runner's starting price plus the best Betfair back and lay
+     * Factual market data for a race: each runner's starting price plus the best exchange back and lay
      * prices captured seconds before the off, with the exchange selection id and the time they were
      * taken.
      *
@@ -560,6 +565,87 @@ class Client
     public function markets(array $params = []): array
     {
         return $this->get('/markets', $params);
+    }
+
+    /**
+     * What changed on any race, in one list, oldest first: dogs withdrawn, reserves given a run, new
+     * traps, new start times and corrected results, each with its race, track and start time.
+     *
+     * GET /changes
+     *
+     * Filters:
+     *   - since (string|\DateTimeInterface): Only changes after this UTC time. Leave it out for the
+     *     last 24 hours. To go on from your last call, send the meta.complete_to it gave.
+     *   - type (string): Only these kinds of change, one or several, comma separated:
+     *     start_time_changed, runner_withdrawn, reserve_promoted, runner_added, trap_changed,
+     *     runner_reinstated, card_redrawn or result_updated.
+     *   - region (string): Filter by region code: GB, AU or IE.
+     *   - track_id (int): Filter to a single track. Track IDs come from List tracks.
+     *   - dog_id (int): Only changes that touch this dog: those that name it, also as the dog that was
+     *     replaced or came in, and a new start time, a redrawn card or a corrected result of a race it
+     *     is in.
+     *   - trainer_id (int): The same for every dog of one trainer.
+     *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
+     *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+     *
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function changes(array $params = []): array
+    {
+        return $this->get('/changes', $params);
+    }
+
+    /**
+     * Every status change, result and card change that was sent on the stream and to webhooks in the
+     * last 30 days, oldest first, each with its event id, so a server that was down can read what it
+     * missed.
+     *
+     * GET /events
+     *
+     * Filters:
+     *   - since (string|\DateTimeInterface): Only events sent since this UTC time, such as the time
+     *     your server went down. Leave it out for all that are kept.
+     *   - event (string): Only these events, one or several, comma separated: race.status_changed,
+     *     result.received, result.updated or card.updated.
+     *   - region (string): Filter by region code: GB, AU or IE.
+     *   - track_id (int): Filter to a single track. Track IDs come from List tracks.
+     *   - race_id (int): Only events on this race.
+     *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
+     *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+     *
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function events(array $params = []): array
+    {
+        return $this->get('/events', $params);
+    }
+
+    /**
+     * Which past races, prices and dog ids have been corrected since a time you give, such as your last
+     * import: the race or dog, the fields that changed, when and why, oldest first.
+     *
+     * GET /corrections
+     *
+     * Filters:
+     *   - since (string|\DateTimeInterface): Only corrections made since this UTC time. Use the time
+     *     you started your last import or your last call. Leave it out for all that are kept.
+     *   - region (string): Only races in this country, and dogs that have run there: GB, AU or IE.
+     *   - track_id (int): Filter to a single track. Track IDs come from List tracks.
+     *   - type (string): Only one kind: race_corrected, runner_corrected, price_corrected, dog_joined,
+     *     dog_renamed or race_removed.
+     *   - field (string): Only corrections to one field, under its name in changed_fields, such as sp,
+     *     run_time_s, distance_m, trainer or dog_id. A name it does not know gets the full list back.
+     *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
+     *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+     *
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function corrections(array $params = []): array
+    {
+        return $this->get('/corrections', $params);
     }
 
     // ---- results ----
@@ -651,6 +737,21 @@ class Client
      *     meta.comment_scan says how far each call read.
      *   - comment_place (string): Live Plus. With an in-running winner_comment, only where it
      *     happened at this place, e.g. bend_1, run_in, back_straight.
+     *   - is_handicap (bool): true for handicap races only, where the dogs start from different marks,
+     *     or false to leave them out. We mark handicaps in British races only, so true finds none in
+     *     Ireland or Australia.
+     *   - include (string): Send all_runners to get every declared dog with each race, not only the
+     *     placed ones: result.all_runners lists the scratched, withdrawn and reserve dogs and those
+     *     that did not finish as well, each with its runner_status. It works with every filter here and
+     *     with cursor. limit still counts races, and a page is still one call.
+     *   - sort (string): What to put the races in order of: scheduled_start, the start time, which is
+     *     used when you leave this out, or winner_sp, the starting price of the winner.
+     *   - order (string): desc for the latest race or the biggest price first, which is used when you
+     *     leave this out, or asc for the oldest race or the shortest price first.
+     *   - price_at_seconds_before_off (int): Give every dog its price at this moment before the off, 0
+     *     to 3600 seconds: 120 for two minutes out. Each then carries price_at, or null where no
+     *     reading was kept. Send include=all_runners with it for every runner and not only the placed
+     *     ones.
      *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
      *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
      *   - page (int): Page number (1-based), a simpler alternative to cursor. When set, the response
@@ -748,6 +849,39 @@ class Client
     public function latestResults(array $params = []): array
     {
         return $this->get('/results/latest', $params);
+    }
+
+    /**
+     * Trainers, owners or dogs ranked by wins, runs or win rate over any period of up to a year, by
+     * country, track, distance or grade.
+     *
+     * GET /leaderboards
+     *
+     * Filters:
+     *   - entity (string): What to rank: trainer, which is used when you leave this out, owner or dog.
+     *   - sort (string): What to rank by, highest first. wins when you leave this out.
+     *   - date_from (string|\DateTimeInterface): The first day to count, by the date at the track.
+     *     Leave out both dates for the last 30 days.
+     *   - date_to (string|\DateTimeInterface): The last day to count, itself included. Leave it out for
+     *     up to the newest day there is. A period can be up to a year.
+     *   - region (string): Filter by region code: GB, AU or IE.
+     *   - track_id (int): Filter to a single track. Track IDs come from List tracks.
+     *   - distance_m (int): Filter by race distance in metres.
+     *   - grade (string): Filter by composed grade, e.g. A2, S1, D3, OR.
+     *   - min_runs (int): List only those with at least this many runs. Without it, sort=win_rate asks
+     *     for 20 runs, or 10 for a dog, so that one lucky run does not lead the table.
+     *   - cursor (string): Pass meta.next_cursor back for the next page. The tables are built again
+     *     each night. A cursor from before that carries on from the same place in the new tables, so a
+     *     name can come twice or be missed: when meta.computed_utc changes between two pages, start
+     *     again for an exact list.
+     *   - limit (int): How many to list, 1–50. Defaults to 50.
+     *
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function leaderboards(array $params = []): array
+    {
+        return $this->get('/leaderboards', $params);
     }
 
     // ---- meetings ----
@@ -860,6 +994,9 @@ class Client
      *   - sire (string): Filter by sire name.
      *   - dam (string): Filter by dam name.
      *   - sex (string): d (dog) or b (bitch).
+     *   - fuzzy (bool): Send true to find the name when it is spelt a little differently. Apostrophes,
+     *     spaces and capitals make no difference, and small spelling mistakes are forgiven. The closest
+     *     names come first, each with match_type and match_score.
      *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
      *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
      *
@@ -938,7 +1075,7 @@ class Client
     }
 
     /**
-     * Every historical run for a greyhound with its starting price and the Betfair back and lay prices
+     * Every historical run for a greyhound with its starting price and the exchange back and lay prices
      * taken just before the off, factual market data across the dog's whole career.
      *
      * GET /dogs/{dog_id}/prices
@@ -997,6 +1134,19 @@ class Client
      *   - track_id (int): Restrict every split to this track. Combine with distance_m to ask "at
      *     this track, over this trip".
      *   - distance_m (int): Restrict every split to this distance.
+     *   - grade (string): Restrict every split to this grade.
+     *   - date_from (string|\DateTimeInterface): Restrict every split to runs from this day on, by the
+     *     date at the track.
+     *   - date_to (string|\DateTimeInterface): Restrict every split to runs up to this day, itself
+     *     included.
+     *   - group_by (string): Get the record period by period as well, in by_period: year or month.
+     *     Without dates it covers the whole career.
+     *   - trap (int): Restrict every split to runs from this trap.
+     *   - last_n (int): Restrict every split to its newest runs, 1 to 500, that fit the other filters:
+     *     20 for its last 20 runs. overall stays the whole career.
+     *   - events (string): Count the runs with any of these in-running events, each run once, in
+     *     by_comment.in_running.any_of. Names come from the comment vocabulary, with a colon and a
+     *     place to ask for one place. Up to 20, separated by commas.
      *
      * @param int|string $dogId
      * @param array<string, mixed> $params
@@ -1005,6 +1155,21 @@ class Client
     public function dogStats($dogId, array $params = []): array
     {
         return $this->get('/dogs/' . self::enc($dogId) . '/stats', $params);
+    }
+
+    /**
+     * Whether one greyhound is held as two records, such as an Irish and a British one: the ids already
+     * joined to this dog, and other records that may be the same dog, with what matches and whether it
+     * is confirmed.
+     *
+     * GET /dogs/{dog_id}/identity
+     *
+     * @param int|string $dogId
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function dogIdentity($dogId): array
+    {
+        return $this->get('/dogs/' . self::enc($dogId) . '/identity');
     }
 
     // ---- trainers ----
@@ -1017,6 +1182,9 @@ class Client
      *
      * Filters:
      *   - name (string, needed): Trainer name or part of it.
+     *   - fuzzy (bool): Send true to find the name when it is spelt a little differently. Apostrophes,
+     *     spaces and capitals make no difference, and small spelling mistakes are forgiven. The closest
+     *     names come first, each with match_type and match_score.
      *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
      *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
      *
@@ -1095,6 +1263,15 @@ class Client
      * Filters:
      *   - months (int): Rolling window in months. Default 12, maximum 60.
      *   - track_id (int): Restrict every split to one track.
+     *   - distance_m (int): Restrict every split to one distance.
+     *   - grade (string): Restrict every split to one grade.
+     *   - date_from (string|\DateTimeInterface): The first day to count, by the date at the track.
+     *     Every split goes by it. Without date_to it runs up to today.
+     *   - date_to (string|\DateTimeInterface): The last day to count, itself included. Without
+     *     date_from it goes back to the first run held.
+     *   - group_by (string): Get the record period by period as well, in by_period: year or month.
+     *     Without dates or months, year covers this year and the four before it, and month this month
+     *     and the eleven before it.
      *
      * @param int|string $trainerId
      * @param array<string, mixed> $params
@@ -1257,6 +1434,86 @@ class Client
         return $this->get('/tracks/' . self::enc($trackId) . '/trap-history', $params);
     }
 
+    /**
+     * What a normal winning time and a normal sectional are at a track, for each distance and grade:
+     * the middle value and the range that half of them fall in, over any period of up to a year.
+     *
+     * GET /tracks/{track_id}/standard-times
+     *
+     * Filters:
+     *   - distance_m (int): One race distance in metres. Leave it out for every distance at the track.
+     *     A distance not raced there answers 404 and lists the ones that are.
+     *   - grade (string): One grade, such as A3. Leave it out for every grade, a row for each.
+     *   - date_from (string|\DateTimeInterface): The first day to count, by the date at the track.
+     *     Leave out both dates for the last 365 days.
+     *   - date_to (string|\DateTimeInterface): The last day to count, itself included. Both dates
+     *     together cover up to 366 days.
+     *   - going (string): Only races run on this going, in Great Britain and Ireland. Australian going
+     *     is a word with no figure, so it is in none of these. See where each going band starts and
+     *     ends.
+     *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
+     *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+     *
+     * @param int|string $trackId
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function trackStandardTimes($trackId, array $params = []): array
+    {
+        return $this->get('/tracks/' . self::enc($trackId) . '/standard-times', $params);
+    }
+
+    /**
+     * The fastest runs over one distance at a track in any period, ranked by run time, by adjusted time
+     * or by first sectional, up to 50 of them, each with the dog, going, grade, race and date.
+     *
+     * GET /tracks/{track_id}/fastest
+     *
+     * Filters:
+     *   - distance_m (int, needed): The race distance in metres. A distance not raced there answers 404
+     *     and lists the ones that are.
+     *   - date_from (string|\DateTimeInterface): The first day to count, by the date at the track.
+     *     Leave out both dates for the last 30 days.
+     *   - date_to (string|\DateTimeInterface): The last day to count, itself included. Leave it out for
+     *     up to today.
+     *   - measure (string): What to rank by: run_time_s, the dog's own time to the line, which is used
+     *     when you leave this out; adjusted_time_s, that time with the going allowed for; or
+     *     sectional_s, the time to the first timing point.
+     *   - one_per_dog (bool): true gives each dog once, with its fastest run. Without it a dog is
+     *     listed for every run that is fast enough.
+     *   - race_type (string): Only Flat races or only Hurdles.
+     *   - limit (int): How many to list, 1–50. Defaults to 50.
+     *
+     * @param int|string $trackId
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function trackFastest($trackId, array $params): array
+    {
+        return $this->get('/tracks/' . self::enc($trackId) . '/fastest', $params);
+    }
+
+    /**
+     * What rain, wind and temperature usually do to run times at a track over one distance: the change
+     * in seconds for each band of weather, its likely range, and the runs, races and meetings behind
+     * it.
+     *
+     * GET /tracks/{track_id}/weather-effect
+     *
+     * Filters:
+     *   - distance_m (int, needed): The race distance in metres. Needed: the same weather can matter
+     *     over one distance and not another. A distance not raced there answers 404 and lists the ones
+     *     that are.
+     *
+     * @param int|string $trackId
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function trackWeatherEffect($trackId, array $params): array
+    {
+        return $this->get('/tracks/' . self::enc($trackId) . '/weather-effect', $params);
+    }
+
     // ---- breeding ----
 
     /**
@@ -1395,8 +1652,8 @@ class Client
     }
 
     /**
-     * Every track and day: races carded, run, resulted and abandoned, checked against Betfair's own
-     * market list for anything we never received. On every key.
+     * Every track and day: races carded, run, resulted and abandoned, with anything we never
+     * received named. On every key.
      *
      * GET /coverage
      *
@@ -1436,6 +1693,8 @@ class Client
      *
      * Filters:
      *   - region (string): GB, AU or IE. Omit for every region.
+     *   - tracks (bool): false returns tracks empty, for a short answer with the field dates and the
+     *     totals. Defaults to true.
      *
      * @param array<string, mixed> $params
      * @return array{meta: array<string, mixed>, data: array<mixed>}
@@ -1443,6 +1702,41 @@ class Client
     public function archive(array $params = []): array
     {
         return $this->get('/archive', $params);
+    }
+
+    /**
+     * How full each field is at each track in each year: of the dogs that were placed, how many have a
+     * sectional, a going, a starting price or any of 15 fields. It also finds the tracks that have
+     * every field you need in every year you want to test.
+     *
+     * GET /archive/completeness
+     *
+     * Filters:
+     *   - field (string): One field or several, comma separated: run_time_s, adjusted_time_s,
+     *     sectional_s, going, weight_kg, trainer, owner, comment, weather, sp, back_price, lay_price,
+     *     grade, prize_money or scheduled_start, which is a published start time. Leave it out for all
+     *     of them.
+     *   - year_from (int): The first year, such as 2018.
+     *   - year_to (int): The last year. Defaults to the year we are in.
+     *   - min_share (float): Only rows where at least this share of placed runners has the value, from
+     *     0 to 1: 0.9 is 90%.
+     *   - every_year (bool): true gives only the tracks that reach min_share on every field asked for
+     *     in every year of the range, in one row for each track and field. It needs year_from and
+     *     min_share.
+     *   - region (string): Only tracks in this country: GB, AU or IE.
+     *   - track_id (int): Filter to a single track. Track IDs come from List tracks.
+     *   - by (string): track counts all distances at a track together, with distance_m null. distance
+     *     gives each distance a row of its own. Defaults to track.
+     *   - distance_m (int): Only this distance, in metres, at each track.
+     *   - cursor (string): Opaque pagination cursor from the previous response's meta.next_cursor.
+     *   - limit (int): Page size, 1–50. Defaults to 50. A larger value is read as 50, not refused.
+     *
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function archiveCompleteness(array $params = []): array
+    {
+        return $this->get('/archive/completeness', $params);
     }
 
     /**
@@ -1456,6 +1750,38 @@ class Client
     public function reference(): array
     {
         return $this->get('/reference');
+    }
+
+    /**
+     * Our own answers about keys, plans, limits, errors and the data. Nothing is counted.
+     *
+     * GET /faq
+     *
+     * Filters:
+     *   - q (string): A question in plain words. The answers that fit come first.
+     *   - group (string): One group of answers.
+     *   - page (int): The page, from 1.
+     *   - per_page (int): Answers on a page.
+     *
+     * @param array<string, mixed> $params
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function faq(array $params = []): array
+    {
+        return $this->get('/faq', $params);
+    }
+
+    /**
+     * One answer by its id, such as faq_257. Nothing is counted.
+     *
+     * GET /faq/{faq_id}
+     *
+     * @param string $faqId
+     * @return array{meta: array<string, mixed>, data: array<mixed>}
+     */
+    public function faqAnswer($faqId): array
+    {
+        return $this->get('/faq/' . self::enc($faqId));
     }
 
     // ---- requests ----

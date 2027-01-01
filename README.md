@@ -47,7 +47,7 @@ Not every figure is recorded everywhere: older years hold fewer than recent ones
 
 **The clients**
 
-- **All 69 endpoints** in all four languages, one method each
+- **All 80 endpoints** in all four languages, one method each
 - **Typed answers** in Python, TypeScript and Go: your editor knows every field
 - **Paging done for you**: loop over a list and the next page is fetched when you reach it
 - **Limits handled**: the per-minute limit is waited out, a dropped connection is tried again, a used-up quota is reported at once
@@ -178,29 +178,29 @@ Every answer has two parts: `data` is what you asked for, `meta` is about the an
 
 ```json
 {
-  "meta": { "request_id": "req_8f2ac1", "data_as_of": "2026-07-08T21:05:12Z" },
+  "meta": { "request_id": "req_8f2ac1" },
   "data": {
-    "race_id": 1229082445,
-    "region": "GB",
-    "track": { "track_id": 1400000014, "name": "Romford", "timezone": "Europe/London" },
+    "race_id": 3901045645,
+    "region": "AU",
+    "track": { "track_id": 3524402570, "name": "Cannington", "timezone": "Australia/Perth" },
     "race_number": 12,
-    "grade": "S1",
-    "distance_m": 575,
-    "scheduled_start": { "utc": "2026-07-08T20:46:00Z", "local": "2026-07-08T21:46:00+01:00" },
+    "grade": "FF",
+    "distance_m": 381,
+    "going": "Good",
+    "scheduled_start": { "utc": "2026-12-12T14:37:00Z", "local": "2026-12-12T22:37:00+08:00" },
     "status": "complete",
-    "weather": { "temp_c": 15.2, "wind_kph": 19.5, "precip_mm": 0.3, "conditions": "light drizzle" },
     "result": {
       "positions": [
         {
           "position": 1,
-          "trap": 3,
-          "dog_id": 1654595188,
-          "dog_name": "Miami Yeats",
-          "trainer": { "trainer_id": 1210000121, "name": "M E Wiley" },
-          "sectional_s": 4.31,
-          "run_time_s": 35.42,
-          "avg_speed_kmh": 58.44,
-          "weight_kg": 34.4,
+          "trap": 8,
+          "dog_id": 2416167742,
+          "dog_name": "Hello Cindy Lou",
+          "trainer": { "trainer_id": 60342641, "name": "Cosi Dagostino" },
+          "sectional_s": 6.59,
+          "run_time_s": 21.95,
+          "avg_speed_kmh": 62.49,
+          "weight_kg": 26.5,
           "btn": { "lengths": 0 }
         }
       ]
@@ -226,9 +226,14 @@ Every answer has two parts: `data` is what you asked for, `meta` is about the an
 | Have the dogs of this race won since? | `race_next_runs` |
 | Has a trap stopped winning? | `track_trap_history` |
 | Which races changed since I last looked? | `races` with `updated_since`, `race_changes` |
+| What changed on any card since I last looked? | `changes` |
+| Which trainers win most at this track? | `leaderboards` |
+| What is a normal time for this distance and grade? | `track_standard_times` |
+| What does rain do to times here? | `track_weather_effect` |
+| Which tracks have sectionals for every year I want to test? | `archive_completeness` |
 | What happened to each dog in the race? | `race_comments`, `race_writeup` |
 
-People build form tools, race pages, kennel and breeding records, model training sets, club sites and live results boards on it.
+People use it for form tools, kennel and breeding records and model training sets.
 
 ## Worked examples
 
@@ -279,7 +284,7 @@ for race in gapi.paginate(gapi.latest_results, since=newest):
 The names are the same in every language, in that language's own style: `dog_form` is `dogForm` in PHP, `DogForm` in Go and `dogs.form` in JavaScript. Those marked Live Plus need that plan.
 
 <details>
-<summary><b>Show all 69</b></summary>
+<summary><b>Show all 80</b></summary>
 
 | Endpoint | What it gives | Python, PHP and Go | JavaScript | |
 | --- | --- | --- | --- | --- |
@@ -292,6 +297,7 @@ The names are the same in every language, in that language's own style: `dog_for
 | `/results` | Search results, by dog, trainer, winning trap and more | `results` | `results.search` |  |
 | `/results/breakdown` | Counts across the archive, by trap, track, going, layoff and more | `results_breakdown` | `results.breakdown` |  |
 | `/results/latest` | Results in the order they arrived | `latest_results` | `results.latest` |  |
+| `/leaderboards` | Trainers, owners or dogs ranked by wins, runs or win rate | `leaderboards` | `results.leaderboards` |  |
 | **Races** | | | | |
 | `/races` | Search races by date, track, grade, distance or status | `races` | `races.list` |  |
 | `/races/{race_id}` | One race in full | `race` | `races.get` |  |
@@ -309,6 +315,9 @@ The names are the same in every language, in that language's own style: `dog_for
 | `/races/{race_id}/market` | Starting and exchange prices | `race_market` | `races.market` |  |
 | `/races/{race_id}/market/history` | Prices through the last three minutes | `race_market_history` | `races.marketHistory` |  |
 | `/markets` | Current prices for the races about to start | `markets` | `races.markets` |  |
+| `/changes` | What changed on any race: withdrawals, traps, start times and results | `changes` | `changes.list` |  |
+| `/events` | Every event of the last 30 days, for a server that was down | `events` | `changes.events` |  |
+| `/corrections` | Past races, prices and dog ids that were corrected | `corrections` | `changes.corrections` |  |
 | **Weather** | | | | |
 | `/races/{race_id}/weather` | The weather at the track for that race | `race_weather` | `races.weather` |  |
 | **Meetings** | | | | |
@@ -329,6 +338,7 @@ The names are the same in every language, in that language's own style: `dog_for
 | `/dogs/{dog_id}/head-to-head/{rival_id}` | Every time two dogs have met | `dog_head_to_head` | `dogs.headToHead` |  |
 | `/dogs/{dog_id}/pace` | Its early speed, by track and trip | `dog_pace` | `dogs.pace` | Live Plus |
 | `/dogs/{dog_id}/stats` | Its record, split by trap, track and distance | `dog_stats` | `dogs.stats` | Live Plus |
+| `/dogs/{dog_id}/identity` | Whether one dog is held as two records | `dog_identity` | `dogs.identity` |  |
 | **Trainers** | | | | |
 | `/trainers/search` | Find a trainer | `search_trainers` | `trainers.search` |  |
 | `/trainers/{trainer_id}` | One trainer | `trainer` | `trainers.get` |  |
@@ -345,6 +355,9 @@ The names are the same in every language, in that language's own style: `dog_for
 | `/tracks/{track_id}/races` | Races at a track | `track_races` | `tracks.races` |  |
 | `/tracks/{track_id}/stats` | Win rate of each trap, and track records | `track_stats` | `tracks.stats` |  |
 | `/tracks/{track_id}/trap-history` | Whether a trap wins more or less than it did | `track_trap_history` | `tracks.trapHistory` |  |
+| `/tracks/{track_id}/standard-times` | A normal time and sectional, by distance and grade | `track_standard_times` | `tracks.standardTimes` |  |
+| `/tracks/{track_id}/fastest` | The fastest runs over one distance, in any period | `track_fastest` | `tracks.fastest` |  |
+| `/tracks/{track_id}/weather-effect` | What rain, wind and temperature do to times | `track_weather_effect` | `tracks.weatherEffect` |  |
 | **Breeding** | | | | |
 | `/sires` | Sires, ranked or by name | `sires` | `sires.list` |  |
 | `/sires/{sire_id}/stats` | A sire's offspring in figures | `sire_stats` | `sires.stats` | Live Plus |
@@ -363,7 +376,10 @@ The names are the same in every language, in that language's own style: `dog_for
 | `/coverage` | What was raced and what is held, day by day | `coverage` | `coverage` |  |
 | `/usage` | What your key has used | `usage` | `usage` |  |
 | `/archive` | What the archive holds, by track and distance | `archive` | `archive` |  |
+| `/archive/completeness` | How full each field is, by track and year | `archive_completeness` | `archiveCompleteness` | Every key |
 | `/reference` | Codes and what they mean | `reference` | `reference` |  |
+| `/faq` | Answers about keys, plans, limits, errors and the data | `faq` | `faq` | Every key |
+| `/faq/{faq_id}` | One answer by its id | `faq_answer` | `faqAnswer` | Every key |
 
 </details>
 

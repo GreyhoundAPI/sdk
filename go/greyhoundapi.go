@@ -23,7 +23,7 @@ import (
 )
 
 // Version of this client.
-const Version = "2.1.0"
+const Version = "2.2.0"
 
 // DefaultBaseURL is the API's address.
 const DefaultBaseURL = "https://api.greyhoundapi.com/v1"
